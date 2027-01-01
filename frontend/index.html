@@ -53,6 +53,7 @@
           <div class="preview-heading"><strong>Timeline preview</strong><span id="preview-counter">No clips</span></div>
           <div class="preview-screen" id="preview-screen">
             <div class="preview-placeholder" id="preview-placeholder">Add a clip to see your video preview</div>
+            <div class="preview-breaking" id="preview-breaking" hidden><strong>BREAKING NEWS</strong><span id="preview-breaking-text"></span></div>
             <img id="preview-image" alt="Current timeline clip preview" hidden>
             <video id="preview-video" playsinline hidden></video>
             <div class="preview-lower-third" id="preview-lower-third" hidden><strong id="preview-title"></strong><span id="preview-detail"></span><small id="preview-reporter"></small></div>
@@ -82,6 +83,11 @@
           <label>Headline<input id="graphic-title" maxlength="120" placeholder="News headline"></label>
           <label>Short detail<input id="graphic-detail" maxlength="120" placeholder="Location / key detail"></label>
           <label>Reporter name<input id="graphic-reporter" maxlength="80" placeholder="Reporter name"></label>
+        </div>
+        <div class="graphics-fields">
+          <strong>Breaking news banner</strong>
+          <label class="check-field"><input id="breaking-enabled" type="checkbox"> Show breaking news banner</label>
+          <label>Banner text<input id="breaking-text" maxlength="120" placeholder="জরুরি সংবাদ শিরোনাম"></label>
         </div>
         <div class="graphics-fields">
           <strong>Scrolling news ticker</strong>
