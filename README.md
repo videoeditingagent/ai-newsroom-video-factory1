@@ -2,25 +2,62 @@
 
 A newsroom video-production workspace for turning approved news scripts and media assets into broadcast-style videos.
 
-## Project status
+## Current status
 
-Initial repository setup. The application scaffold and production workflow are not yet implemented.
+**Early MVP scaffold — not production-ready.** The repository currently contains a responsive dashboard, a FastAPI backend, local JSON project storage, a media upload endpoint, Docker configuration, and a development roadmap.
 
-## Planned workflow
+## Included
 
-1. Collect a news script and supporting images or video clips.
-2. Organize assets by story and reporter.
-3. Prepare an editable video-production timeline and graphics package.
-4. Render a preview for human review.
-5. Require explicit approval before publishing.
+- Create and list draft newsroom projects.
+- Store story title, reporter, script, status and media metadata.
+- Upload supported image, video and audio file types.
+- API health and system capability endpoints.
+- Human approval is required by the render endpoint (the approval workflow is not yet implemented).
+- Responsive dashboard for desktop and mobile.
 
-## Design principles
+## Quick start
 
-- Human approval before publication.
+### 1. Start the API
+
+Requires Python 3.11 or newer.
+
+```bash
+python -m venv .venv
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+# Linux/macOS
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn backend.app.main:app --reload
+```
+
+### 2. Start the dashboard
+
+In a second terminal:
+
+```bash
+python -m http.server 8080 --directory frontend
+```
+
+Open http://127.0.0.1:8080. API documentation is at http://127.0.0.1:8000/docs.
+
+### Docker
+
+```bash
+docker compose up --build
+```
+
+This starts the API on port 8000. To use the dashboard with Docker, serve the `frontend/` directory separately as described above.
+
+## Editorial principles
+
 - Preserve source material and factual accuracy.
-- Keep project files organized and reproducible.
-- Prefer local/free tools where practical.
+- Do not invent facts, quotes, dates or footage attribution.
+- Require explicit human approval before publishing.
+- Keep uploaded source assets unchanged.
 
-## Development
+## Important limitations
 
-Implementation details, setup instructions, and deployment configuration will be added as the project is built.
+Authentication, user roles, upload size limits, malware scanning, database migrations, a working approval UI, and the FFmpeg rendering pipeline are not implemented yet. The current render endpoint is a guarded placeholder. Do not expose this early scaffold publicly or upload sensitive newsroom material until security controls are implemented.
+
+See [Development setup](docs/DEVELOPMENT.md) and [Roadmap](docs/ROADMAP.md).
