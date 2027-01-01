@@ -241,8 +241,10 @@ def _run_render_job(project_id: str, job_id: str, project_snapshot: dict[str, An
         output = render_timeline(project_snapshot, MEDIA, OUTPUTS, progress_callback=update_progress)
         path, current = read_project(project_id)
         # Do not attach a completed render to a project whose timeline changed meanwhile.
-        if not current.get("approval", {}).get("approved"):
-            raise RuntimeError("Project approval was revoked while rendering")
+        if (not current.get("approval", {}).get("approved")
+                or current.get("timeline") != project_snapshot.get("timeline")):
+            output.unlink(missing_ok=True)
+            raise RuntimeError("Project timeline or approval changed while rendering; review and approve again")
         render_record = {"file": output.name, "format": "mp4", "resolution": "1920x1080"}
         current.setdefault("renders", []).append(render_record)
         current["status"] = "rendered"
