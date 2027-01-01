@@ -143,6 +143,7 @@ function showPreviewClip() {
   document.querySelector("#preview-reporter").textContent = reporter;
   lower.hidden = !(title || detail || reporter);
   lower.style.setProperty("--channel-accent", document.querySelector("#graphic-accent").value || "#b91c1c");
+  lower.dataset.layout = document.querySelector("#graphic-layout").value || "standard";
   const breakingEnabled = document.querySelector("#breaking-enabled").checked;
   const breakingText = document.querySelector("#breaking-text").value.trim();
   document.querySelector("#preview-breaking-text").textContent = breakingText;
@@ -282,6 +283,7 @@ async function openProject(id) {
     document.querySelector("#graphic-detail").value = project.timeline?.graphics?.detail || "";
     document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
     document.querySelector("#graphic-accent").value = project.timeline?.graphics?.accent_color || "#b91c1c";
+    document.querySelector("#graphic-layout").value = project.timeline?.graphics?.layout || "standard";
     document.querySelector("#breaking-enabled").checked = Boolean(project.timeline?.breaking_enabled);
     document.querySelector("#breaking-text").value = project.timeline?.breaking_text || "";
     document.querySelector("#ticker-text").value = project.timeline?.ticker || "";
@@ -369,7 +371,8 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
           title:document.querySelector("#graphic-title").value,
           detail:document.querySelector("#graphic-detail").value,
           reporter:document.querySelector("#graphic-reporter").value,
-          accent_color:document.querySelector("#graphic-accent").value
+          accent_color:document.querySelector("#graphic-accent").value,
+          layout:document.querySelector("#graphic-layout").value
         },
         breaking_enabled:document.querySelector("#breaking-enabled").checked,
         breaking_text:document.querySelector("#breaking-text").value,
@@ -401,7 +404,7 @@ document.querySelector("#preview-play").addEventListener("click", () => {
   document.querySelector("#preview-play").textContent = "Ⅱ Pause preview";
   showPreviewClip();
 });
-["graphic-title","graphic-detail","graphic-reporter","graphic-accent","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
+["graphic-title","graphic-detail","graphic-reporter","graphic-accent","graphic-layout","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
 document.querySelector("#render-project").addEventListener("click", async () => {
   if (!activeProjectId) return;
   if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
