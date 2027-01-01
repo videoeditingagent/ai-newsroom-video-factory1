@@ -28,6 +28,10 @@ A local-first newsroom video-production workspace for assembling verified news s
 - Require an explicit human approval action before rendering.
 - Keep original uploaded media unchanged.
 
+## Windows sample demo (one-command launcher)
+
+A sample Tangail newsroom project is included at `data/projects/demo-tangail-001.json`. On Windows, run `start-demo.ps1` from the repository folder to install the Python requirements, start the local API and dashboard, and open the dashboard. Run `stop-demo.ps1` to stop both services. See [Sample project guide](docs/SAMPLE_PROJECT.md). Python 3.11+ is required; FFmpeg is required for MP4 rendering.
+
 ## Quick start — local development
 
 Requires Python 3.11+ and FFmpeg installed and available on PATH.
