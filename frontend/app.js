@@ -6,6 +6,7 @@ const errorBox = document.querySelector("#form-error");
 const detailDialog = document.querySelector("#detail-dialog");
 let activeProjectId = null;
 let timelineClips = [];
+let subtitleCues = [];
 
 async function request(path, options) {
   const response = await fetch(API + path, options);
@@ -53,6 +54,25 @@ async function loadProjects() {
     document.querySelector("#project-count").textContent = "—";
     document.querySelector("#progress-count").textContent = "—";
   }
+}
+function drawSubtitles() {
+  const container = document.querySelector("#subtitle-list");
+  if (!subtitleCues.length) {
+    container.innerHTML = '<li class="timeline-empty">No subtitles added.</li>';
+    return;
+  }
+  container.replaceChildren(...subtitleCues.map((cue, index) => {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = cue.start + "–" + cue.end + " sec · " + cue.text;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "clip-remove";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => { subtitleCues.splice(index, 1); drawSubtitles(); });
+    item.append(label, remove);
+    return item;
+  }));
 }
 function drawTimeline() {
   const container = document.querySelector("#timeline-clips");
@@ -123,6 +143,10 @@ async function openProject(id) {
     document.querySelector("#graphic-title").value = project.timeline?.graphics?.title || "";
     document.querySelector("#graphic-detail").value = project.timeline?.graphics?.detail || "";
     document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
+    document.querySelector("#ticker-text").value = project.timeline?.ticker || "";
+    document.querySelector("#ticker-speed").value = project.timeline?.ticker_speed ?? 90;
+    subtitleCues = (project.timeline?.subtitles || []).map(cue => ({start:cue.start,end:cue.end,text:cue.text}));
+    drawSubtitles();
     drawTimeline();
     document.querySelector("#timeline-status").textContent =
       project.approval?.approved ? "Approved. You can render this saved timeline." : "Save the timeline, then approve it before rendering.";
@@ -171,6 +195,23 @@ document.querySelector("#add-clip").addEventListener("click", () => {
   drawTimeline();
   document.querySelector("#timeline-status").textContent = "Clip added. Save the timeline when ready.";
 });
+document.querySelector("#add-subtitle").addEventListener("click", () => {
+  const start = Number(document.querySelector("#subtitle-start").value);
+  const end = Number(document.querySelector("#subtitle-end").value);
+  const text = document.querySelector("#subtitle-text").value.trim();
+  const duration = timelineClips.reduce((sum, clip) => sum + clip.duration, 0);
+  const status = document.querySelector("#timeline-status");
+  if (!text || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || end > duration) {
+    status.textContent = "Subtitle text and valid start/end times within the current timeline are required.";
+    return;
+  }
+  if (subtitleCues.length >= 200) { status.textContent = "Maximum 200 subtitle lines allowed."; return; }
+  subtitleCues.push({start, end, text});
+  subtitleCues.sort((a,b) => a.start - b.start);
+  document.querySelector("#subtitle-text").value = "";
+  drawSubtitles();
+  status.textContent = "Subtitle added. Save the timeline to keep it.";
+});
 document.querySelector("#save-timeline").addEventListener("click", async () => {
   if (!activeProjectId || !timelineClips.length) {
     document.querySelector("#timeline-status").textContent = "Add at least one clip before saving."; return;
@@ -186,7 +227,10 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
           title:document.querySelector("#graphic-title").value,
           detail:document.querySelector("#graphic-detail").value,
           reporter:document.querySelector("#graphic-reporter").value
-        }
+        },
+        ticker:document.querySelector("#ticker-text").value,
+        ticker_speed:Number(document.querySelector("#ticker-speed").value),
+        subtitles:subtitleCues
       })
     });
     document.querySelector("#timeline-status").textContent = "Timeline saved. Approval is required before rendering.";
