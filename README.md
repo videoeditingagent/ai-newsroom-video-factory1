@@ -54,6 +54,10 @@ Open http://127.0.0.1:8080. API documentation: http://127.0.0.1:8000/docs.
 
 The dashboard expects the API at http://127.0.0.1:8000/api by default.
 
+## Cloudflare dashboard deployment
+
+The static dashboard is connected to Cloudflare Workers Builds from the canonical GitHub repository. Pushes to `main` that change `cloudflare.config.ts`, `package.json`, or `frontend/` are configured to trigger a deployment. This pipeline publishes the dashboard only; the FastAPI/FFmpeg backend and persistent project/media storage are not deployed to Cloudflare yet. See [Cloudflare deployment status](docs/CLOUDFLARE_DEPLOYMENT.md).
+
 ## Docker
 
 ```bash
