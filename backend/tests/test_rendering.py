@@ -64,7 +64,7 @@ class RenderingTests(unittest.TestCase):
             self.assertIn("drawtext=textfile=", command_text)
             self.assertIn("volume=0.65", command_text)
             self.assertIn("[aout]", command_text)
-            self.assertIn("NotoSansBengali-Regular.ttf", command_text)
+            self.assertIn("drawbox=x=0:y=830", command_text)
 
     def test_rejects_media_path_outside_media_folder(self):
         with TemporaryDirectory() as directory:
