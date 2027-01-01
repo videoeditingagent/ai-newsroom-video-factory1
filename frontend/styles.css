@@ -78,3 +78,6 @@ dialog#detail-dialog{max-height:90vh;overflow:auto}
 .preview-lower-third em{font-size:clamp(8px,1.3vw,11px);font-style:normal;color:#d7e2f0;}
 
 .preview-channel-logo{position:absolute;top:3%;right:3%;width:clamp(44px,12%,110px);max-height:16%;object-fit:contain;z-index:2;filter:drop-shadow(0 2px 4px #0008);}
+
+.preview-reporter-photo{position:absolute;left:18px;bottom:7px;width:clamp(34px,8%,58px);height:clamp(34px,8%,58px);object-fit:cover;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px #0008;}
+.preview-lower-third:has(.preview-reporter-photo:not([hidden])) #preview-reporter,.preview-lower-third:has(.preview-reporter-photo:not([hidden])) #preview-reporter-role{padding-left:clamp(40px,9%,64px);}
