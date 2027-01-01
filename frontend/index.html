@@ -39,6 +39,17 @@
       <p id="form-error" class="error"></p>
     </form>
   </dialog>
+  <dialog id="detail-dialog">
+    <div class="detail-wrap">
+      <div class="dialog-head"><div><span class="eyebrow">PROJECT WORKSPACE</span><h2 id="detail-title">Story</h2></div><button type="button" class="close" id="close-detail">×</button></div>
+      <p id="detail-meta" class="detail-meta"></p>
+      <label>News script<textarea id="detail-script" rows="8" readonly></textarea></label>
+      <div class="asset-panel"><strong>Story media</strong><p id="asset-count" class="detail-meta">No media uploaded</p><ul id="asset-list"></ul>
+        <form id="asset-form"><label>Add image, video or audio<input id="asset-file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.mp3,.wav" required></label><button class="primary" type="submit">Upload media</button><p id="asset-error" class="error"></p></form>
+      </div>
+      <p class="hint">This project is a draft. Rendering and publication remain disabled until the human approval workflow is implemented.</p>
+    </div>
+  </dialog>
   <script src="/app.js"></script>
 </body>
 </html>
