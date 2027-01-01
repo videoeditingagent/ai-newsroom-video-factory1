@@ -7,6 +7,10 @@ const detailDialog = document.querySelector("#detail-dialog");
 let activeProjectId = null;
 let timelineClips = [];
 let subtitleCues = [];
+let previewIndex = 0;
+let previewPlaying = false;
+let previewTimer = null;
+let previewStartedAt = 0;
 
 async function request(path, options) {
   const response = await fetch(API + path, options);
@@ -54,6 +58,75 @@ async function loadProjects() {
     document.querySelector("#project-count").textContent = "—";
     document.querySelector("#progress-count").textContent = "—";
   }
+}
+function stopPreview() {
+  previewPlaying = false;
+  if (previewTimer) clearTimeout(previewTimer);
+  previewTimer = null;
+  const video = document.querySelector("#preview-video");
+  video.pause();
+  document.querySelector("#preview-play").textContent = "▶ Play preview";
+}
+function previewAssetUrl(asset) {
+  return API + "/projects/" + encodeURIComponent(activeProjectId) + "/assets/" + encodeURIComponent(asset);
+}
+function showPreviewClip() {
+  const image = document.querySelector("#preview-image");
+  const video = document.querySelector("#preview-video");
+  const placeholder = document.querySelector("#preview-placeholder");
+  const lower = document.querySelector("#preview-lower-third");
+  const ticker = document.querySelector("#preview-ticker");
+  const subtitle = document.querySelector("#preview-subtitle");
+  image.hidden = true; video.hidden = true; placeholder.hidden = true;
+  if (!timelineClips.length) {
+    stopPreview(); placeholder.hidden = false; placeholder.textContent = "Add a clip to see your video preview";
+    document.querySelector("#preview-counter").textContent = "No clips";
+    lower.hidden = true; ticker.hidden = true; subtitle.hidden = true; return;
+  }
+  previewIndex = Math.max(0, Math.min(previewIndex, timelineClips.length - 1));
+  const clip = timelineClips[previewIndex];
+  const ext = (clip.asset.split(".").pop() || "").toLowerCase();
+  const url = previewAssetUrl(clip.asset);
+  video.pause();
+  if (["mp4","mov"].includes(ext)) {
+    video.src = url; video.hidden = false; video.currentTime = 0;
+    video.controls = !previewPlaying;
+  } else {
+    image.src = url; image.hidden = false;
+  }
+  document.querySelector("#preview-counter").textContent = (previewIndex + 1) + " / " + timelineClips.length + " · " + clip.duration + " sec";
+  const title = document.querySelector("#graphic-title").value.trim();
+  const detail = document.querySelector("#graphic-detail").value.trim();
+  const reporter = document.querySelector("#graphic-reporter").value.trim();
+  document.querySelector("#preview-title").textContent = title;
+  document.querySelector("#preview-detail").textContent = detail;
+  document.querySelector("#preview-reporter").textContent = reporter;
+  lower.hidden = !(title || detail || reporter);
+  const tickerText = document.querySelector("#ticker-text").value.trim();
+  ticker.textContent = tickerText; ticker.hidden = !tickerText;
+  const elapsed = timelineClips.slice(0, previewIndex).reduce((sum, item) => sum + item.duration, 0);
+  const cue = subtitleCues.find(item => elapsed >= item.start && elapsed < item.end);
+  subtitle.textContent = cue ? cue.text : ""; subtitle.hidden = !cue;
+  if (previewPlaying) startCurrentPreviewClip();
+}
+function startCurrentPreviewClip() {
+  if (!previewPlaying || !timelineClips.length) return;
+  const clip = timelineClips[previewIndex];
+  const video = document.querySelector("#preview-video");
+  const isVideo = !video.hidden;
+  if (isVideo) {
+    video.controls = false;
+    const remaining = Math.max(0.1, clip.duration - (video.currentTime || 0));
+    previewTimer = setTimeout(nextPreviewClip, remaining * 1000);
+    video.play().catch(() => { stopPreview(); document.querySelector("#timeline-status").textContent = "ভিডিও প্রিভিউ চালাতে ব্রাউজারের Play অনুমতি দিন।"; });
+  } else {
+    previewTimer = setTimeout(nextPreviewClip, clip.duration * 1000);
+  }
+}
+function nextPreviewClip() {
+  if (previewTimer) clearTimeout(previewTimer);
+  if (previewIndex + 1 >= timelineClips.length) { stopPreview(); return; }
+  previewIndex += 1; showPreviewClip();
 }
 function drawSubtitles() {
   const container = document.querySelector("#subtitle-list");
@@ -251,6 +324,7 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
       })
     });
     document.querySelector("#timeline-status").textContent = "Timeline saved. Approval is required before rendering.";
+    showPreviewClip();
     await loadProjects();
   } catch (error) { document.querySelector("#timeline-status").textContent = error.message; }
 });
@@ -263,6 +337,16 @@ document.querySelector("#approve-project").addEventListener("click", async () =>
     await loadProjects();
   } catch (error) { document.querySelector("#timeline-status").textContent = error.message; }
 });
+document.querySelector("#preview-prev").addEventListener("click", () => { stopPreview(); previewIndex = Math.max(0, previewIndex - 1); showPreviewClip(); });
+document.querySelector("#preview-next").addEventListener("click", () => { stopPreview(); previewIndex = Math.min(timelineClips.length - 1, previewIndex + 1); showPreviewClip(); });
+document.querySelector("#preview-play").addEventListener("click", () => {
+  if (previewPlaying) { stopPreview(); return; }
+  if (!timelineClips.length) { showPreviewClip(); return; }
+  previewPlaying = true;
+  document.querySelector("#preview-play").textContent = "Ⅱ Pause preview";
+  showPreviewClip();
+});
+["graphic-title","graphic-detail","graphic-reporter","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
 document.querySelector("#render-project").addEventListener("click", async () => {
   if (!activeProjectId) return;
   if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
