@@ -16,6 +16,7 @@ A local-first newsroom video-production workspace for assembling verified news s
 - Select one narration or background-audio file and adjust its volume.
 - Add a basic lower-third headline, detail/location and reporter name.
 - Render an approved timeline to 1920×1080, 30 FPS, H.264 MP4.
+- Run rendering as a background job and poll live FFmpeg progress from the dashboard.
 - Download a rendered MP4 through a project-scoped endpoint.
 - Require an explicit human approval action before rendering.
 - Keep original uploaded media unchanged.
@@ -62,9 +63,9 @@ The tests mock the FFmpeg process. They verify command construction and path che
 
 - Full multi-track audio editing, fades and ducking.
 - Advanced animated graphics and full broadcast template editor.
-- Render progress reporting (in-browser preview of final rendered MP4 is available via the download link; timeline preview is still pending).
+- In-browser timeline preview before rendering and final playback review.
 - Authentication, user roles, audit history and production-grade approval identity.
-- Upload size limits, content-based media validation and malware scanning.
+- Malware scanning and deeper media decoding validation.
 - Production deployment configuration and automated publishing.
 
 ## Security and editorial requirements
