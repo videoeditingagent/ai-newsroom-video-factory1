@@ -1,4 +1,6 @@
-const API = window.NEWSROOM_API || "http://127.0.0.1:8000/api";
+const LOCAL_API = "http://127.0.0.1:8000/api";
+const IS_LOCAL_HOST = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const API = window.NEWSROOM_API || (IS_LOCAL_HOST ? LOCAL_API : "/api");
 const list = document.querySelector("#project-list");
 const dialog = document.querySelector("#project-dialog");
 const form = document.querySelector("#project-form");
@@ -63,7 +65,7 @@ function renderProjects(projects) {
 async function loadProjects() {
   try { renderProjects(await request("/projects")); }
   catch (error) {
-    list.innerHTML = '<div class="empty"><h3>API connection unavailable</h3><p>Start the backend server, then refresh this page.</p></div>';
+    list.innerHTML = '<div class="empty"><h3>API connection unavailable</h3><p>Cloud backend is not connected yet. The dashboard interface is online, but project storage and video rendering are not active here.</p></div>';
     document.querySelector("#project-count").textContent = "—";
     document.querySelector("#progress-count").textContent = "—";
   }
