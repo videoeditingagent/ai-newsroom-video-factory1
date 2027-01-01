@@ -78,6 +78,17 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
         command += ["-stream_loop", "-1", "-i", str(audio_path)]
 
     graphics = timeline.get("graphics") or {}
+    logo_asset = graphics.get("logo_asset")
+    logo_index = None
+    if logo_asset:
+        logo = assets.get(logo_asset)
+        if not logo or logo.get("type") not in {"jpg", "jpeg", "png", "webp"}:
+            raise ValueError("Channel logo must be an uploaded image asset")
+        logo_path = (media_dir / logo_asset).resolve()
+        if logo_path.parent != media_dir.resolve() or not logo_path.is_file():
+            raise ValueError("Channel logo file is missing")
+        logo_index = len(clips) + (1 if audio_index is not None else 0)
+        command += ["-loop", "1", "-i", str(logo_path)]
     overlay_texts = {
         "title": str(graphics.get("title") or "").strip()[:120],
         "detail": str(graphics.get("detail") or "").strip()[:120],
@@ -156,6 +167,13 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
                 )
             filters.append("[accentband]" + ",".join(overlays) + "[graphics]")
             output_label = "graphics"
+
+        if logo_index is not None:
+            filters.append(
+                f"[{logo_index}:v:0]scale=180:-1[logoimage];"
+                f"[{output_label}][logoimage]overlay=W-w-48:48:shortest=1[logoout]"
+            )
+            output_label = "logoout"
 
         for index, cue in enumerate(subtitles[:200]):
             start = float(cue.get("start", 0))
