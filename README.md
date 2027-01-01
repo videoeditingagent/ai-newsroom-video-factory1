@@ -15,7 +15,7 @@ A local-first newsroom video-production workspace for assembling verified news s
 - Add scrolling ticker text and timed subtitle cues to rendered videos.
 - Arrange image/video clips in order and set each clip duration.
 - Select one narration or background-audio file and adjust its volume.
-- Add a basic lower-third headline, detail/location and reporter name.
+- Add a basic lower-third headline, detail/location, reporter name and reporter designation.
 - Choose standard, compact or headline lower-third layouts, with a configurable channel accent colour.
 - Enable an optional red breaking-news banner with an editable headline.
 - Render an approved timeline to 1920×1080, 30 FPS, H.264 MP4.
