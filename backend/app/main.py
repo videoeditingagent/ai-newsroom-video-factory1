@@ -44,8 +44,17 @@ class TimelineClip(BaseModel):
     duration: float = Field(ge=0.5, le=300)
 
 
+class TimelineGraphics(BaseModel):
+    title: str = Field(default="", max_length=120)
+    detail: str = Field(default="", max_length=120)
+    reporter: str = Field(default="", max_length=80)
+
+
 class TimelineUpdate(BaseModel):
     clips: list[TimelineClip] = Field(min_length=1, max_length=100)
+    audio_asset: str | None = Field(default=None, max_length=180)
+    audio_volume: float = Field(default=1.0, ge=0.0, le=2.0)
+    graphics: TimelineGraphics = Field(default_factory=TimelineGraphics)
 
 
 def safe_id(value: str) -> str:
@@ -134,9 +143,16 @@ def update_timeline(project_id: str, payload: TimelineUpdate) -> dict[str, Any]:
         asset = next(item for item in project["assets"] if item["stored_as"] == clip.asset)
         if asset["type"] not in {"jpg", "jpeg", "png", "webp", "mp4", "mov"}:
             raise HTTPException(status_code=400, detail="Timeline clips must be images or videos")
+    if payload.audio_asset is not None:
+        audio = next((item for item in project["assets"] if item["stored_as"] == payload.audio_asset), None)
+        if not audio or audio["type"] not in {"mp3", "wav", "m4a", "aac"}:
+            raise HTTPException(status_code=400, detail="Audio must be an uploaded audio asset")
     project["timeline"] = {
         "width": 1920, "height": 1080, "fps": 30,
         "clips": [clip.model_dump() for clip in payload.clips],
+        "audio_asset": payload.audio_asset,
+        "audio_volume": payload.audio_volume,
+        "graphics": payload.graphics.model_dump(),
     }
     project["approval"] = {"required": True, "approved": False, "approved_at": None}
     project["status"] = "draft"
