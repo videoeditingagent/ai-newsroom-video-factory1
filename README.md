@@ -18,6 +18,7 @@ A local-first newsroom video-production workspace for assembling verified news s
 - Add a basic lower-third headline, detail/location and reporter name.
 - Enable an optional red breaking-news banner with an editable headline.
 - Render an approved timeline to 1920×1080, 30 FPS, H.264 MP4.
+- Choose YouTube 1080p, Facebook 1080p or Broadcast Master export quality profiles (all remain 16:9 landscape).
 - Run rendering as a background job and poll live FFmpeg progress from the dashboard.
 - Review the final rendered MP4 in an inline video player and download it through project-scoped endpoints.
 - Require an explicit human approval action before rendering.
