@@ -105,7 +105,24 @@ async function openProject(id) {
     const assetList = document.querySelector("#asset-list");
     assetList.replaceChildren(...assets.map(asset => {
       const item = document.createElement("li");
-      item.textContent = asset.name + " (" + asset.type + ")";
+      item.className = "asset-preview-item";
+      const label = document.createElement("span");
+      label.textContent = asset.name + " (" + asset.type + ")";
+      item.append(label);
+      const url = API + "/projects/" + encodeURIComponent(id) + "/assets/" + encodeURIComponent(asset.stored_as);
+      if (["jpg","jpeg","png","webp"].includes(asset.type)) {
+        const preview = document.createElement("img");
+        preview.src = url; preview.alt = asset.name; preview.loading = "lazy";
+        item.append(preview);
+      } else if (["mp4","mov"].includes(asset.type)) {
+        const preview = document.createElement("video");
+        preview.src = url; preview.controls = true; preview.preload = "metadata";
+        item.append(preview);
+      } else {
+        const preview = document.createElement("audio");
+        preview.src = url; preview.controls = true; preview.preload = "none";
+        item.append(preview);
+      }
       return item;
     }));
     const videoAssets = assets.filter(asset => ["jpg","jpeg","png","webp","mp4","mov"].includes(asset.type));
