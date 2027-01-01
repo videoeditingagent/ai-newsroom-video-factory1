@@ -55,6 +55,7 @@ class TimelineGraphics(BaseModel):
     detail: str = Field(default="", max_length=120)
     reporter: str = Field(default="", max_length=80)
     accent_color: str = Field(default="#b91c1c", pattern=r"^#[0-9A-Fa-f]{6}$")
+    layout: Literal["standard", "compact", "headline"] = "standard"
 
 
 class SubtitleCue(BaseModel):
