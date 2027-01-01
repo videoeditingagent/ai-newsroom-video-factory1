@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .rendering import render_timeline
+from .media_validation import valid_media_header
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
@@ -136,7 +137,7 @@ async def upload_asset(project_id: str, file: UploadFile = File(...)) -> dict[st
     if suffix not in allowed:
         raise HTTPException(status_code=400, detail="Unsupported media type")
     header = await file.read(16)
-    if not _valid_media_header(suffix, header):
+    if not valid_media_header(suffix, header):
         raise HTTPException(status_code=400, detail="File content does not match its media extension")
     await file.seek(0)
     asset_name = f"{project_id}_{uuid.uuid4().hex[:8]}{suffix}"
@@ -157,24 +158,6 @@ async def upload_asset(project_id: str, file: UploadFile = File(...)) -> dict[st
     project["assets"].append({"name": original, "stored_as": asset_name, "type": suffix[1:], "size": size})
     save_project(path, project)
     return {"name": original, "stored_as": asset_name, "size": str(size)}
-
-
-def _valid_media_header(suffix: str, header: bytes) -> bool:
-    if suffix in {".jpg", ".jpeg"}:
-        return header.startswith(b"\\xff\\xd8\\xff")
-    if suffix == ".png":
-        return header.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
-    if suffix == ".webp":
-        return header.startswith(b"RIFF") and header[8:12] == b"WEBP"
-    if suffix in {".mp4", ".mov", ".m4a"}:
-        return len(header) >= 8 and header[4:8] == b"ftyp"
-    if suffix == ".wav":
-        return header.startswith(b"RIFF") and header[8:12] == b"WAVE"
-    if suffix == ".mp3":
-        return header.startswith(b"ID3") or (len(header) >= 2 and header[0] == 0xFF and header[1] & 0xE0 == 0xE0)
-    if suffix == ".aac":
-        return len(header) >= 2 and header[0] == 0xFF and header[1] & 0xF6 == 0xF0
-    return False
 
 
 @app.get("/api/projects/{project_id}/assets/{filename}")
