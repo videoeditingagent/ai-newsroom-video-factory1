@@ -15,6 +15,7 @@
 - [x] Media library image/video/audio preview and basic file-signature validation (deeper media decoding checks remain pending)
 - [ ] Reporter / editor roles and authentication
 - [x] Basic editable lower-third headline, detail and reporter fields
+- [x] Optional breaking-news banner with editable headline
 - [x] Ticker and timed subtitle editor
 
 ## Phase 3 — Rendering
@@ -25,7 +26,7 @@
 - [x] Basic scrolling ticker and timed subtitle overlays; full graphics templates and animated title overlays remain pending
 - [x] Project-scoped MP4 download route (authentication still required before public deployment)
 - [x] Background render jobs with FFmpeg progress polling in the dashboard
-- [x] Basic in-browser timeline clip preview with lower-third, ticker and subtitle overlays
+- [x] In-browser timeline preview with lower-third, optional breaking-news banner, ticker and playback-synced subtitles
 - [x] Inline final MP4 playback review and project-scoped download
 - [ ] Pixel-accurate graphics/audio preview
 - [x] Basic Python unit tests and GitHub Actions test workflow
