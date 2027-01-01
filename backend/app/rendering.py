@@ -21,6 +21,12 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
     if not clips:
         raise ValueError("Timeline has no clips")
 
+    export_preset = timeline.get("export_preset", "youtube_1080p")
+    quality_by_preset = {"youtube_1080p": 20, "facebook_1080p": 21, "broadcast_1080p": 16}
+    if export_preset not in quality_by_preset:
+        raise ValueError("Unsupported export preset")
+    crf = quality_by_preset[export_preset]
+
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / f"{project['id']}_{uuid.uuid4().hex[:8]}.mp4"
     command: list[str] = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error"]
@@ -162,7 +168,7 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
             output_label = "tickerout"
 
         filters.extend(_audio_filters(timeline, audio_index, total_duration))
-        command += _output_args(filters, output_label, audio_index, total_duration, output)
+        command += _output_args(filters, output_label, audio_index, total_duration, output, crf)
         if progress_callback is None:
             result = subprocess.run(command, capture_output=True, text=True, timeout=3600)
             if result.returncode:
@@ -210,14 +216,14 @@ def _audio_filters(timeline: dict[str, Any], audio_index: int | None, duration: 
 
 
 def _output_args(filters: list[str], video_label: str, audio_index: int | None,
-                 duration: float, output: Path) -> list[str]:
+                 duration: float, output: Path, crf: int = 23) -> list[str]:
     args = ["-filter_complex", ";".join(filters), "-map", f"[{video_label}]"]
     if audio_index is not None:
         args += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
     else:
         args += ["-an"]
     args += [
-        "-t", str(duration), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-t", str(duration), "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
         "-movflags", "+faststart", "-pix_fmt", "yuv420p", str(output),
     ]
     return args
