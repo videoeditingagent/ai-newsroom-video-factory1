@@ -91,6 +91,20 @@ class RenderingTests(unittest.TestCase):
 
 
 
+    def test_adds_uploaded_channel_logo_overlay(self):
+        with TemporaryDirectory() as directory:
+            project, media, output = self.make_project(Path(directory))
+            (media / "channel_logo.png").write_bytes(b"fake logo fixture")
+            project["assets"].append({"stored_as": "channel_logo.png", "type": "png"})
+            project["timeline"]["graphics"] = {"logo_asset": "channel_logo.png"}
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), \
+                 patch("backend.app.rendering.subprocess.run", side_effect=self.fake_ffmpeg):
+                render_timeline(project, media, output)
+            command_text = " ".join(self.last_command)
+            self.assertIn("channel_logo.png", command_text)
+            self.assertIn("overlay=W-w-48:48", command_text)
+            self.assertIn("scale=180:-1", command_text)
+
     def test_compact_lower_third_uses_compact_layout_geometry(self):
         with TemporaryDirectory() as directory:
             project, media, output = self.make_project(Path(directory))
