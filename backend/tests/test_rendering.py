@@ -88,6 +88,15 @@ class RenderingTests(unittest.TestCase):
 
 
 
+    def test_compact_lower_third_uses_compact_layout_geometry(self):
+        with TemporaryDirectory() as directory:
+            project, media, output = self.make_project(Path(directory))
+            project["timeline"]["graphics"] = {"title": "শিরোনাম", "layout": "compact"}
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), \
+                 patch("backend.app.rendering.subprocess.run", side_effect=self.fake_ffmpeg):
+                render_timeline(project, media, output)
+            self.assertIn("drawbox=x=0:y=900:w=iw:h=180", " ".join(self.last_command))
+
     def test_broadcast_master_uses_high_quality_crf(self):
         with TemporaryDirectory() as directory:
             project, media, output = self.make_project(Path(directory))
