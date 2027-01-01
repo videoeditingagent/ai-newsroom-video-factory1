@@ -10,6 +10,9 @@ from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
+from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
+from starlette.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -20,6 +23,7 @@ DATA = ROOT / "data"
 PROJECTS = DATA / "projects"
 MEDIA = DATA / "media"
 OUTPUTS = DATA / "renders"
+MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 for folder in (PROJECTS, MEDIA, OUTPUTS):
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -131,15 +135,66 @@ async def upload_asset(project_id: str, file: UploadFile = File(...)) -> dict[st
     path, project = read_project(project_id)
     original = Path(file.filename or "upload.bin").name
     suffix = Path(original).suffix.lower()
-    if suffix not in {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".mp3", ".wav", ".m4a", ".aac"}:
+    allowed = {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".mp3", ".wav", ".m4a", ".aac"}
+    if suffix not in allowed:
         raise HTTPException(status_code=400, detail="Unsupported media type")
+    header = await file.read(16)
+    if not _valid_media_header(suffix, header):
+        raise HTTPException(status_code=400, detail="File content does not match its media extension")
+    await file.seek(0)
     asset_name = f"{project_id}_{uuid.uuid4().hex[:8]}{suffix}"
     destination = MEDIA / asset_name
-    with destination.open("wb") as output:
-        shutil.copyfileobj(file.file, output)
-    project["assets"].append({"name": original, "stored_as": asset_name, "type": suffix[1:]})
+    size = 0
+    try:
+        with destination.open("wb") as output:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise HTTPException(status_code=413, detail="Maximum upload size is 100 MB")
+                output.write(chunk)
+    except Exception:
+        destination.unlink(missing_ok=True)
+        raise
+    finally:
+        await file.close()
+    project["assets"].append({"name": original, "stored_as": asset_name, "type": suffix[1:], "size": size})
     save_project(path, project)
-    return {"name": original, "stored_as": asset_name}
+    return {"name": original, "stored_as": asset_name, "size": str(size)}
+
+
+def _valid_media_header(suffix: str, header: bytes) -> bool:
+    if suffix in {".jpg", ".jpeg"}:
+        return header.startswith(b"\\xff\\xd8\\xff")
+    if suffix == ".png":
+        return header.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+    if suffix == ".webp":
+        return header.startswith(b"RIFF") and header[8:12] == b"WEBP"
+    if suffix in {".mp4", ".mov", ".m4a"}:
+        return len(header) >= 8 and header[4:8] == b"ftyp"
+    if suffix == ".wav":
+        return header.startswith(b"RIFF") and header[8:12] == b"WAVE"
+    if suffix == ".mp3":
+        return header.startswith(b"ID3") or (len(header) >= 2 and header[0] == 0xFF and header[1] & 0xE0 == 0xE0)
+    if suffix == ".aac":
+        return len(header) >= 2 and header[0] == 0xFF and header[1] & 0xF6 == 0xF0
+    return False
+
+
+@app.get("/api/projects/{project_id}/assets/{filename}")
+def preview_asset(project_id: str, filename: str) -> FileResponse:
+    _, project = read_project(project_id)
+    asset = next((item for item in project.get("assets", []) if item.get("stored_as") == filename), None)
+    if not asset or Path(filename).name != filename:
+        raise HTTPException(status_code=404, detail="Media asset not found")
+    source = (MEDIA / filename).resolve()
+    if source.parent != MEDIA.resolve() or not source.is_file():
+        raise HTTPException(status_code=404, detail="Media file is missing")
+    content_types = {
+        "jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp",
+        "mp4": "video/mp4", "mov": "video/quicktime",
+        "mp3": "audio/mpeg", "wav": "audio/wav", "m4a": "audio/mp4", "aac": "audio/aac",
+    }
+    return FileResponse(source, media_type=content_types.get(asset.get("type"), "application/octet-stream"))
 
 
 @app.put("/api/projects/{project_id}/timeline")
