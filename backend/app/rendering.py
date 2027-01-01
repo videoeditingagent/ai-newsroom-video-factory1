@@ -13,6 +13,7 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path) 
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("FFmpeg is not installed")
+
     assets = {item["stored_as"]: item for item in project.get("assets", [])}
     timeline = project.get("timeline") or {}
     clips = timeline.get("clips") or []
@@ -55,57 +56,6 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path) 
 
     filters.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0[base]")
     output_label = "base"
-    graphics = timeline.get("graphics") or {}
-    lower_title = str(graphics.get("title") or "").strip()[:120]
-    lower_detail = str(graphics.get("detail") or "").strip()[:120]
-    reporter = str(graphics.get("reporter") or "").strip()[:80]
-    if lower_title or lower_detail or reporter:
-        # Use text files instead of embedding user text in FFmpeg filter syntax.
-        font_candidates = [
-            Path("/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf"),
-            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-        ]
-        font = next((item for item in font_candidates if item.is_file()), None)
-        with tempfile.TemporaryDirectory(dir=output_dir) as temp_dir:
-            temp = Path(temp_dir)
-            overlays = []
-            for name, value, y, size, color in (
-                ("title", lower_title, 865, 48, "white"),
-                ("detail", lower_detail, 930, 30, "white"),
-                ("reporter", reporter, 1000, 25, "0xF4C66A"),
-            ):
-                if not value:
-                    continue
-                text_file = temp / f"{name}.txt"
-                text_file.write_text(value, encoding="utf-8")
-                font_part = f":fontfile='{font.as_posix()}'" if font else ""
-                overlays.append(
-                    f"drawtext=textfile='{text_file.as_posix()}'{font_part}:"
-                    f"fontsize={size}:fontcolor={color}:x=90:y={y}:"
-                    "text_shaping=1:shadowcolor=black@0.7:shadowx=2:shadowy=2"
-                )
-            if overlays:
-                filters.append("[base]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.82:t=fill[band]")
-                filters.append("[band]" + ",".join(overlays) + "[vout]")
-                output_label = "vout"
-            audio_asset = timeline.get("audio_asset")
-            audio_index = None
-            if audio_asset:
-                asset = assets.get(audio_asset)
-                if not asset or asset.get("type") not in {"mp3", "wav", "m4a", "aac"}:
-                    raise ValueError("Selected narration/music must be an uploaded audio asset")
-                audio_path = (media_dir / audio_asset).resolve()
-                if audio_path.parent != media_dir.resolve() or not audio_path.is_file():
-                    raise ValueError("Selected audio file is missing")
-                audio_index = len(clips)
-                command += ["-stream_loop", "-1", "-i", str(audio_path)]
-            filters.extend(_audio_filters(timeline, audio_index, total_duration))
-            command += _output_args(filters, output_label, audio_index, total_duration, output)
-            result = subprocess.run(command, capture_output=True, text=True, timeout=3600)
-            if result.returncode:
-                output.unlink(missing_ok=True)
-                raise RuntimeError(result.stderr[-2000:] or "FFmpeg render failed")
-            return output
 
     audio_asset = timeline.get("audio_asset")
     audio_index = None
@@ -118,12 +68,87 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path) 
             raise ValueError("Selected audio file is missing")
         audio_index = len(clips)
         command += ["-stream_loop", "-1", "-i", str(audio_path)]
-    filters.extend(_audio_filters(timeline, audio_index, total_duration))
-    command += _output_args(filters, output_label, audio_index, total_duration, output)
-    result = subprocess.run(command, capture_output=True, text=True, timeout=3600)
-    if result.returncode:
-        output.unlink(missing_ok=True)
-        raise RuntimeError(result.stderr[-2000:] or "FFmpeg render failed")
+
+    graphics = timeline.get("graphics") or {}
+    overlay_texts = {
+        "title": str(graphics.get("title") or "").strip()[:120],
+        "detail": str(graphics.get("detail") or "").strip()[:120],
+        "reporter": str(graphics.get("reporter") or "").strip()[:80],
+    }
+    ticker = str(timeline.get("ticker") or "").strip()[:240]
+    subtitles = timeline.get("subtitles") or []
+
+    with tempfile.TemporaryDirectory(dir=output_dir) as temp_dir:
+        temp = Path(temp_dir)
+        font_candidates = [
+            Path("/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/noto/NotoSansBengaliUI-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        ]
+        font = next((item for item in font_candidates if item.is_file()), None)
+        font_part = f":fontfile='{font.as_posix()}'" if font else ""
+
+        if any(overlay_texts.values()):
+            filters.append("[base]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.82:t=fill[band]")
+            overlays = []
+            for name, value, y, size, color in (
+                ("title", overlay_texts["title"], 865, 48, "white"),
+                ("detail", overlay_texts["detail"], 930, 30, "white"),
+                ("reporter", overlay_texts["reporter"], 1000, 25, "0xF4C66A"),
+            ):
+                if not value:
+                    continue
+                text_file = temp / f"{name}.txt"
+                text_file.write_text(value, encoding="utf-8")
+                overlays.append(
+                    f"drawtext=textfile='{text_file.as_posix()}'{font_part}:"
+                    f"fontsize={size}:fontcolor={color}:x=90:y={y}:"
+                    "text_shaping=1:shadowcolor=black@0.7:shadowx=2:shadowy=2"
+                )
+            filters.append("[band]" + ",".join(overlays) + "[graphics]")
+            output_label = "graphics"
+
+        for index, cue in enumerate(subtitles[:200]):
+            start = float(cue.get("start", 0))
+            end = float(cue.get("end", 0))
+            text = str(cue.get("text") or "").strip()[:240]
+            if not text:
+                continue
+            if start < 0 or end <= start or end > total_duration:
+                raise ValueError(f"Subtitle {index + 1} has invalid timing")
+            subtitle_file = temp / f"subtitle_{index}.txt"
+            subtitle_file.write_text(text, encoding="utf-8")
+            next_label = f"sub{index}"
+            filters.append(
+                f"[{output_label}]drawtext=textfile='{subtitle_file.as_posix()}'{font_part}:"
+                f"fontsize=34:fontcolor=white:borderw=2:bordercolor=black:"
+                f"x=(w-text_w)/2:y=760:text_shaping=1:"
+                f"enable='between(t,{start},{end})'[{next_label}]"
+            )
+            output_label = next_label
+
+        if ticker:
+            speed = int(timeline.get("ticker_speed", 90))
+            if not 30 <= speed <= 200:
+                raise ValueError("Ticker speed must be between 30 and 200")
+            ticker_file = temp / "ticker.txt"
+            ticker_file.write_text(ticker, encoding="utf-8")
+            filters.append(
+                f"[{output_label}]drawbox=x=0:y=1030:w=iw:h=50:color=0x9C1D25@0.96:t=fill[tickerband]"
+            )
+            filters.append(
+                f"[tickerband]drawtext=textfile='{ticker_file.as_posix()}'{font_part}:"
+                f"fontsize=26:fontcolor=white:x=w-mod(t*{speed}\\,w+text_w):y=1041:"
+                f"text_shaping=1[tickerout]"
+            )
+            output_label = "tickerout"
+
+        filters.extend(_audio_filters(timeline, audio_index, total_duration))
+        command += _output_args(filters, output_label, audio_index, total_duration, output)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=3600)
+        if result.returncode:
+            output.unlink(missing_ok=True)
+            raise RuntimeError(result.stderr[-2000:] or "FFmpeg render failed")
     return output
 
 
