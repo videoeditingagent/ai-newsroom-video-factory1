@@ -4,7 +4,7 @@ A local-first newsroom video-production workspace for assembling verified news s
 
 ## Current status
 
-**Early MVP — development and testing required before production use.** The repository includes a responsive dashboard, FastAPI project API, project-owned media uploads, a basic clip timeline, a human approval endpoint, and an FFmpeg rendering pipeline.
+**MVP 0.5.0 — development and testing required before production use.** The repository includes a responsive dashboard, FastAPI project API, project-owned media uploads, a basic clip timeline, a human approval endpoint, and an FFmpeg rendering pipeline.
 
 ## Implemented
 
