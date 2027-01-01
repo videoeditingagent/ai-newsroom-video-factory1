@@ -66,6 +66,24 @@ class RenderingTests(unittest.TestCase):
             self.assertIn("[aout]", command_text)
             self.assertIn("drawbox=x=0:y=830", command_text)
 
+    def test_adds_ticker_and_timed_subtitle_filters(self):
+        with TemporaryDirectory() as directory:
+            project, media, output = self.make_project(Path(directory))
+            project["timeline"].update({
+                "ticker": "সর্বশেষ সংবাদ",
+                "ticker_speed": 100,
+                "subtitles": [{"start": 0.5, "end": 1.5, "text": "আজকের খবর"}],
+            })
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), \
+                 patch("backend.app.rendering.subprocess.run", side_effect=self.fake_ffmpeg):
+                result = render_timeline(project, media, output)
+            self.assertTrue(result.is_file())
+            command_text = " ".join(self.last_command)
+            self.assertIn("ticker.txt", command_text)
+            self.assertIn("mod(t*100", command_text)
+            self.assertIn("subtitle_0.txt", command_text)
+            self.assertIn("between(t,0.5,1.5)", command_text)
+
     def test_rejects_media_path_outside_media_folder(self):
         with TemporaryDirectory() as directory:
             project, media, output = self.make_project(Path(directory))
