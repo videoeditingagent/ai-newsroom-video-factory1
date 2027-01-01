@@ -142,7 +142,7 @@ function drawSubtitles() {
     remove.type = "button";
     remove.className = "clip-remove";
     remove.textContent = "Remove";
-    remove.addEventListener("click", () => { subtitleCues.splice(index, 1); drawSubtitles(); });
+    remove.addEventListener("click", () => { subtitleCues.splice(index, 1); drawSubtitles(); showPreviewClip(); });
     item.append(label, remove);
     return item;
   }));
@@ -161,7 +161,7 @@ function drawTimeline() {
     remove.type = "button";
     remove.className = "clip-remove";
     remove.textContent = "Remove";
-    remove.addEventListener("click", () => { timelineClips.splice(index, 1); drawTimeline(); });
+    remove.addEventListener("click", () => { stopPreview(); timelineClips.splice(index, 1); previewIndex = Math.min(previewIndex, timelineClips.length - 1); drawTimeline(); showPreviewClip(); });
     item.append(label, remove);
     return item;
   }));
@@ -248,7 +248,7 @@ async function openProject(id) {
 
 document.querySelector("#new-project").addEventListener("click", openDialog);
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
-document.querySelector("#close-detail").addEventListener("click", () => detailDialog.close());
+document.querySelector("#close-detail").addEventListener("click", () => { stopPreview(); detailDialog.close(); });
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
