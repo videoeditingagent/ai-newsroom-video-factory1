@@ -24,7 +24,8 @@
 - [x] Basic broadcast lower-third overlay in rendered video
 - [x] Basic scrolling ticker and timed subtitle overlays; full graphics templates and animated title overlays remain pending
 - [x] Project-scoped MP4 download route (authentication still required before public deployment)
-- [ ] Render progress and in-browser preview
+- [x] Background render jobs with FFmpeg progress polling in the dashboard
+- [ ] In-browser timeline preview and final playback review
 - [x] Basic Python unit tests and GitHub Actions test workflow
 
 ## Phase 4 — Review and publishing
