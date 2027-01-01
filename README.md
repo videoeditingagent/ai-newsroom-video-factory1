@@ -1,63 +1,76 @@
 # AI Newsroom Video Factory
 
-A newsroom video-production workspace for turning approved news scripts and media assets into broadcast-style videos.
+A local-first newsroom video-production workspace for assembling verified news scripts and media into 16:9 Full HD video packages.
 
 ## Current status
 
-**Early MVP scaffold — not production-ready.** The repository currently contains a responsive dashboard, a FastAPI backend, local JSON project storage, a media upload endpoint, Docker configuration, and a development roadmap.
+**Early MVP — development and testing required before production use.** The repository includes a responsive dashboard, FastAPI project API, project-owned media uploads, a basic clip timeline, a human approval endpoint, and an FFmpeg rendering pipeline.
 
-## Included
+## Implemented
 
-- Create and list draft newsroom projects.
-- Store story title, reporter, script, status and media metadata.
-- Upload supported image, video and audio file types.
-- API health and system capability endpoints.
-- Human approval is required by the render endpoint (the approval workflow is not yet implemented).
-- Responsive dashboard for desktop and mobile.
+- Create newsroom projects with headline, reporter and script.
+- Upload image, video and audio assets to a project.
+- Arrange image/video clips in order and set each clip duration.
+- Select one narration or background-audio file and adjust its volume.
+- Add a basic lower-third headline, detail/location and reporter name.
+- Render an approved timeline to 1920×1080, 30 FPS, H.264 MP4.
+- Download a rendered MP4 through a project-scoped endpoint.
+- Require an explicit human approval action before rendering.
+- Keep original uploaded media unchanged.
 
-## Quick start
+## Quick start — local development
 
-### 1. Start the API
+Requires Python 3.11+ and FFmpeg installed and available on PATH.
 
-Requires Python 3.11 or newer.
-
-```bash
+```powershell
+# From the repository root, Windows PowerShell:
 python -m venv .venv
-# Windows PowerShell
-.venv\\Scripts\\Activate.ps1
-# Linux/macOS
-source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
 uvicorn backend.app.main:app --reload
 ```
 
-### 2. Start the dashboard
+In a second terminal, serve the dashboard:
 
-In a second terminal:
-
-```bash
+```powershell
 python -m http.server 8080 --directory frontend
 ```
 
-Open http://127.0.0.1:8080. API documentation is at http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8080. API documentation: http://127.0.0.1:8000/docs.
 
-### Docker
+The dashboard expects the API at http://127.0.0.1:8000/api by default.
+
+## Docker
 
 ```bash
 docker compose up --build
 ```
 
-This starts the API on port 8000. To use the dashboard with Docker, serve the `frontend/` directory separately as described above.
+The API container installs FFmpeg and Noto fonts for Bengali-capable graphics. Serve the frontend separately as described above. Project data is stored under the container's `data/` directory; configure a persistent volume before relying on it.
 
-## Editorial principles
+## Run unit tests
 
-- Preserve source material and factual accuracy.
-- Do not invent facts, quotes, dates or footage attribution.
-- Require explicit human approval before publishing.
-- Keep uploaded source assets unchanged.
+```bash
+python -m unittest discover -s backend/tests -v
+```
 
-## Important limitations
+The tests mock the FFmpeg process. They verify command construction and path checks; they do **not** prove that a real MP4 has been rendered successfully on your machine.
 
-Authentication, user roles, upload size limits, malware scanning, database migrations, a working approval UI, and the FFmpeg rendering pipeline are not implemented yet. The current render endpoint is a guarded placeholder. Do not expose this early scaffold publicly or upload sensitive newsroom material until security controls are implemented.
+## Not implemented yet
+
+- Full multi-track audio editing, fades and ducking.
+- Animated graphics, ticker and subtitle editor.
+- In-browser video preview and render progress.
+- Authentication, user roles, audit history and production-grade approval identity.
+- Upload size limits, content-based media validation and malware scanning.
+- Production deployment configuration and automated publishing.
+
+## Security and editorial requirements
+
+- Do not expose this development build publicly until authentication, authorization, upload limits and private media delivery are implemented.
+- Never invent facts, quotes, dates or footage attribution.
+- Preserve original source files.
+- Publishing integrations must remain disabled unless separately authorized and approved by a human.
+- Treat uploaded scripts and media as untrusted; review them before broadcast.
 
 See [Development setup](docs/DEVELOPMENT.md) and [Roadmap](docs/ROADMAP.md).
