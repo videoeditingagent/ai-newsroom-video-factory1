@@ -15,14 +15,14 @@
 - [ ] Media library preview and stronger content-based file validation
 - [ ] Reporter / editor roles and authentication
 - [x] Basic editable lower-third headline, detail and reporter fields
-- [ ] Ticker and subtitle editor
+- [x] Ticker and timed subtitle editor
 
 ## Phase 3 — Rendering
 - [x] FFmpeg 16:9 1080p H.264 render pipeline for image/video sequences
 - [x] One narration / background audio track with adjustable volume
 - [ ] Multi-track audio editing and fades
 - [x] Basic broadcast lower-third overlay in rendered video
-- [ ] Full graphics templates, ticker and animated title overlays
+- [x] Basic scrolling ticker and timed subtitle overlays; full graphics templates and animated title overlays remain pending
 - [x] Project-scoped MP4 download route (authentication still required before public deployment)
 - [ ] Render progress and in-browser preview
 - [x] Basic Python unit tests and GitHub Actions test workflow
