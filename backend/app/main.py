@@ -3,12 +3,14 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import status
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -21,6 +23,8 @@ DATA = ROOT / "data"
 PROJECTS = DATA / "projects"
 MEDIA = DATA / "media"
 OUTPUTS = DATA / "renders"
+RENDER_JOBS: dict[str, dict[str, Any]] = {}
+RENDER_LOCK = threading.Lock()
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 for folder in (PROJECTS, MEDIA, OUTPUTS):
     folder.mkdir(parents=True, exist_ok=True)
@@ -229,24 +233,57 @@ def approve_project(project_id: str) -> dict[str, Any]:
     return {"status": "approved", "project_id": project_id, "approved_at": project["approval"]["approved_at"]}
 
 
-@app.post("/api/projects/{project_id}/render")
+def _run_render_job(project_id: str, job_id: str, project_snapshot: dict[str, Any]) -> None:
+    try:
+        def update_progress(percent: int) -> None:
+            RENDER_JOBS[job_id]["progress"] = max(0, min(99, int(percent)))
+
+        output = render_timeline(project_snapshot, MEDIA, OUTPUTS, progress_callback=update_progress)
+        path, current = read_project(project_id)
+        # Do not attach a completed render to a project whose timeline changed meanwhile.
+        if not current.get("approval", {}).get("approved"):
+            raise RuntimeError("Project approval was revoked while rendering")
+        render_record = {"file": output.name, "format": "mp4", "resolution": "1920x1080"}
+        current.setdefault("renders", []).append(render_record)
+        current["status"] = "rendered"
+        save_project(path, current)
+        RENDER_JOBS[job_id].update({"status": "completed", "progress": 100, "file": output.name})
+    except Exception as exc:
+        RENDER_JOBS[job_id].update({"status": "failed", "error": str(exc)[:2000]})
+    finally:
+        RENDER_JOBS[job_id]["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+
+@app.post("/api/projects/{project_id}/render", status_code=status.HTTP_202_ACCEPTED)
 def render_project(project_id: str) -> dict[str, Any]:
-    path, project = read_project(project_id)
+    _, project = read_project(project_id)
     if not project.get("approval", {}).get("approved"):
         raise HTTPException(status_code=409, detail="Human approval is required before rendering")
     if not shutil.which("ffmpeg"):
         raise HTTPException(status_code=503, detail="FFmpeg is not installed on this server")
-    try:
-        output = render_timeline(project, MEDIA, OUTPUTS)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except RuntimeError as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
-    render_record = {"file": output.name, "format": "mp4", "resolution": "1920x1080"}
-    project.setdefault("renders", []).append(render_record)
-    project["status"] = "rendered"
-    save_project(path, project)
-    return {"status": "rendered", **render_record}
+    with RENDER_LOCK:
+        if any(job.get("project_id") == project_id and job.get("status") == "running"
+               for job in RENDER_JOBS.values()):
+            raise HTTPException(status_code=409, detail="A render is already running for this project")
+        job_id = uuid.uuid4().hex[:12]
+        RENDER_JOBS[job_id] = {
+            "job_id": job_id, "project_id": project_id, "status": "running",
+            "progress": 0, "started_at": datetime.now(timezone.utc).isoformat(),
+        }
+    worker = threading.Thread(
+        target=_run_render_job, args=(project_id, job_id, json.loads(json.dumps(project))),
+        daemon=True, name=f"render-{job_id}",
+    )
+    worker.start()
+    return {"status": "running", "job_id": job_id, "progress": 0}
+
+
+@app.get("/api/projects/{project_id}/render-jobs/{job_id}")
+def render_job_status(project_id: str, job_id: str) -> dict[str, Any]:
+    job = RENDER_JOBS.get(job_id)
+    if not job or job.get("project_id") != project_id:
+        raise HTTPException(status_code=404, detail="Render job not found")
+    return dict(job)
 
 
 @app.get("/api/projects/{project_id}/renders/{filename}")
