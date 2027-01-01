@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -175,6 +176,19 @@ def render_project(project_id: str) -> dict[str, Any]:
     project["status"] = "rendered"
     save_project(path, project)
     return {"status": "rendered", **render_record}
+
+
+@app.get("/api/projects/{project_id}/renders/{filename}")
+def download_render(project_id: str, filename: str) -> FileResponse:
+    _, project = read_project(project_id)
+    if Path(filename).name != filename or filename not in {
+        item.get("file") for item in project.get("renders", [])
+    }:
+        raise HTTPException(status_code=404, detail="Render not found")
+    output = OUTPUTS / filename
+    if not output.is_file():
+        raise HTTPException(status_code=404, detail="Render file is missing")
+    return FileResponse(output, media_type="video/mp4", filename=filename)
 
 
 @app.get("/api/system")
