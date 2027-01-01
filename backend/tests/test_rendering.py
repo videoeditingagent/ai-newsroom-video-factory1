@@ -54,6 +54,7 @@ class RenderingTests(unittest.TestCase):
                     "title": "আজকের সংবাদ",
                     "detail": "টাঙ্গাইল",
                     "reporter": "নিউজ ডেস্ক",
+                    "accent_color": "#0066cc",
                 },
             })
             with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), \
@@ -65,6 +66,7 @@ class RenderingTests(unittest.TestCase):
             self.assertIn("volume=0.65", command_text)
             self.assertIn("[aout]", command_text)
             self.assertIn("drawbox=x=0:y=830", command_text)
+            self.assertIn("color=0x0066cc", command_text)
 
     def test_adds_ticker_and_timed_subtitle_filters(self):
         with TemporaryDirectory() as directory:
