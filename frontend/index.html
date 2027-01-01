@@ -49,6 +49,19 @@
       </div>
       <div class="timeline-panel">
         <div class="timeline-heading"><div><strong>Video timeline</strong><p class="detail-meta">Arrange image/video clips for a 16:9 Full HD sequence.</p></div><span class="timeline-tag">1920 × 1080</span></div>
+        <section class="preview-panel" aria-label="Timeline preview">
+          <div class="preview-heading"><strong>Timeline preview</strong><span id="preview-counter">No clips</span></div>
+          <div class="preview-screen" id="preview-screen">
+            <div class="preview-placeholder" id="preview-placeholder">Add a clip to see your video preview</div>
+            <img id="preview-image" alt="Current timeline clip preview" hidden>
+            <video id="preview-video" playsinline hidden></video>
+            <div class="preview-lower-third" id="preview-lower-third" hidden><strong id="preview-title"></strong><span id="preview-detail"></span><small id="preview-reporter"></small></div>
+            <div class="preview-subtitle" id="preview-subtitle" hidden></div>
+            <div class="preview-ticker" id="preview-ticker" hidden></div>
+          </div>
+          <div class="preview-controls"><button class="secondary" id="preview-prev" type="button">← Previous</button><button class="primary" id="preview-play" type="button">▶ Play preview</button><button class="secondary" id="preview-next" type="button">Next →</button></div>
+          <p class="detail-meta">এটি সম্পাদনার প্রিভিউ। চূড়ান্ত MP4-এর রঙ, অ্যানিমেশন ও অডিও রেন্ডারের পর যাচাই করুন।</p>
+        </section>
         <div class="timeline-add">
           <label>Choose image / video<select id="timeline-asset"><option value="">Upload media first</option></select></label>
           <label>Duration (seconds)<input id="clip-duration" type="number" min="0.5" max="300" step="0.5" value="5"></label>
