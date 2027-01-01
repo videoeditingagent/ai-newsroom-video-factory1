@@ -12,6 +12,7 @@ let previewPlaying = false;
 let previewTimer = null;
 let previewStartedAt = 0;
 let subtitleRefreshTimer = null;
+let dashboardProjects = [];
 
 async function request(path, options) {
   const response = await fetch(API + path, options);
@@ -25,28 +26,35 @@ function openDialog() {
   dialog.showModal();
 }
 function renderProjects(projects) {
+  dashboardProjects = projects;
   document.querySelector("#project-count").textContent = projects.length;
   document.querySelector("#progress-count").textContent = projects.filter(p => p.status === "draft").length;
-  if (!projects.length) {
+  document.querySelector("#review-count").textContent = projects.filter(p => p.status === "approved").length;
+  document.querySelector("#rendered-count").textContent = projects.filter(p => p.status === "rendered").length;
+  document.querySelector("#media-count").textContent = projects.reduce((sum, p) => sum + (p.assets || []).length, 0);
+  const query = (document.querySelector("#project-search")?.value || "").trim().toLocaleLowerCase();
+  const filter = document.querySelector("#project-filter")?.value || "all";
+  const visible = projects.filter(p => (filter === "all" || p.status === filter) && (!query || (p.title + " " + (p.reporter || "")).toLocaleLowerCase().includes(query)));
+  if (!visible.length) {
     list.innerHTML = '<div class="empty"><div class="empty-icon">▧</div><h3>No stories yet</h3><p>Create your first newsroom project to organize its script and media assets.</p><button class="primary" id="empty-create">Create first project</button></div>';
     document.querySelector("#empty-create").addEventListener("click", openDialog);
     return;
   }
-  list.replaceChildren(...projects.map(project => {
+  list.replaceChildren(...visible.map(project => {
     const card = document.createElement("article");
     card.className = "project-card";
     const info = document.createElement("div");
     const title = document.createElement("h3");
     title.textContent = project.title;
     const meta = document.createElement("p");
-    meta.textContent = [project.reporter || "Reporter not assigned", (project.assets || []).length + " media files"].join(" · ");
+    meta.textContent = [project.reporter || "রিপোর্টার নির্ধারিত নয়", (project.assets || []).length + " মিডিয়া", (project.renders || []).length + " ভিডিও"].join(" · ");
     info.append(title, meta);
     const status = document.createElement("span");
-    status.className = "draft";
-    status.textContent = project.status || "draft";
+    status.className = "status-chip status-" + (project.status || "draft");
+    status.textContent = ({draft:"Draft · প্রস্তুত হচ্ছে",approved:"Approved · রেন্ডারের অপেক্ষায়",rendered:"Rendered · ভিডিও তৈরি"}[project.status] || project.status || "draft");
     const open = document.createElement("button");
     open.className = "secondary";
-    open.textContent = "Open project";
+    open.textContent = "প্রজেক্ট খুলুন";
     open.addEventListener("click", () => openProject(project.id));
     card.append(info, open, status);
     return card;
@@ -337,6 +345,9 @@ async function openProject(id) {
 }
 
 document.querySelector("#new-project").addEventListener("click", openDialog);
+document.querySelector("#refresh-dashboard").addEventListener("click", loadProjects);
+document.querySelector("#project-search").addEventListener("input", () => renderProjects(dashboardProjects));
+document.querySelector("#project-filter").addEventListener("change", () => renderProjects(dashboardProjects));
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#close-detail").addEventListener("click", () => { stopPreview(); detailDialog.close(); });
 
