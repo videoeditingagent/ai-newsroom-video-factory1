@@ -26,7 +26,7 @@
     <section class="section-head" id="projects"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Recent projects</h2></div><button class="primary" id="new-project">＋ New project</button></section>
     <section id="project-list" class="project-list"><div class="empty"><div class="empty-icon">▧</div><h3>No stories yet</h3><p>Create your first newsroom project to organize its script and media assets.</p><button class="primary" id="empty-create">Create first project</button></div></section>
     <section class="workflow" id="workflow"><div><span class="eyebrow">PRODUCTION PIPELINE</span><h2>From story to screen</h2><p>Each story moves through a clear, reviewable process.</p></div><div class="steps"><div><b>01</b><strong>Story & script</strong><small>Prepare verified copy</small></div><div><b>02</b><strong>Media library</strong><small>Add images and footage</small></div><div><b>03</b><strong>Video assembly</strong><small>Build the video package</small></div><div><b>04</b><strong>Human approval</strong><small>Review before publishing</small></div></div></section>
-    <footer>AI Newsroom Video Factory <span>Version 0.3.0 · Early development</span></footer>
+    <footer>AI Newsroom Video Factory <span>Version 0.4.0 · Early development</span></footer>
   </main>
   <dialog id="project-dialog">
     <form id="project-form">
@@ -63,6 +63,22 @@
           <label>Headline<input id="graphic-title" maxlength="120" placeholder="News headline"></label>
           <label>Short detail<input id="graphic-detail" maxlength="120" placeholder="Location / key detail"></label>
           <label>Reporter name<input id="graphic-reporter" maxlength="80" placeholder="Reporter name"></label>
+        </div>
+        <div class="graphics-fields">
+          <strong>Scrolling news ticker</strong>
+          <label>Ticker text<input id="ticker-text" maxlength="240" placeholder="সর্বশেষ সংবাদ..."></label>
+          <label>Scroll speed (30–200)<input id="ticker-speed" type="number" min="30" max="200" step="10" value="90"></label>
+        </div>
+        <div class="graphics-fields">
+          <strong>Timed Bengali subtitles</strong>
+          <p class="detail-meta">প্রতি লাইনের সময় সেকেন্ডে লিখুন। যেমন: 0–4</p>
+          <div class="subtitle-entry">
+            <label>Start<input id="subtitle-start" type="number" min="0" step="0.1" value="0"></label>
+            <label>End<input id="subtitle-end" type="number" min="0.1" step="0.1" value="4"></label>
+          </div>
+          <label>Subtitle text<textarea id="subtitle-text" rows="2" maxlength="240" placeholder="বাংলা সাবটাইটেল লিখুন"></textarea></label>
+          <button class="secondary" id="add-subtitle" type="button">＋ Add subtitle line</button>
+          <ol id="subtitle-list" class="subtitle-list"><li class="timeline-empty">No subtitles added.</li></ol>
         </div>
         <ol id="timeline-clips" class="timeline-clips"><li class="timeline-empty">No clips added yet.</li></ol>
         <div class="timeline-actions">
