@@ -276,6 +276,7 @@ async function openProject(id) {
     }));
     audioSelector.value = project.timeline?.audio_asset || "";
     document.querySelector("#audio-volume").value = project.timeline?.audio_volume ?? 1;
+    document.querySelector("#export-preset").value = project.timeline?.export_preset || "youtube_1080p";
     document.querySelector("#graphic-title").value = project.timeline?.graphics?.title || "";
     document.querySelector("#graphic-detail").value = project.timeline?.graphics?.detail || "";
     document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
@@ -361,6 +362,7 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
         clips:timelineClips.map(({asset,duration})=>({asset,duration})),
         audio_asset:document.querySelector("#timeline-audio").value || null,
         audio_volume:Number(document.querySelector("#audio-volume").value),
+        export_preset:document.querySelector("#export-preset").value,
         graphics:{
           title:document.querySelector("#graphic-title").value,
           detail:document.querySelector("#graphic-detail").value,
