@@ -6,21 +6,24 @@
 - [x] Responsive newsroom dashboard
 - [x] Local project metadata storage
 - [x] Media upload endpoint with extension allowlist
-- [x] Human-approval gate placeholder for rendering
+- [x] Human-approval gate
 
 ## Phase 2 — Production workflow
-- [ ] Project detail view and editable script
-- [ ] Media library preview and safe file validation
+- [x] Project detail view and media upload UI
+- [x] Project-owned timeline API (image/video clips and durations)
+- [ ] Timeline drag-and-drop editor in the dashboard
+- [ ] Media library preview and stronger content-based file validation
 - [ ] Reporter / editor roles and authentication
-- [ ] Storyboard, lower thirds, ticker and subtitle editor
+- [ ] Lower thirds, ticker and subtitle editor
 
 ## Phase 3 — Rendering
-- [ ] FFmpeg-based 16:9 1080p render pipeline
-- [ ] Image/video timeline and audio mixing
-- [ ] Broadcast graphics templates
-- [ ] Render progress and downloadable preview
+- [x] FFmpeg 16:9 1080p H.264 render pipeline for image/video sequences
+- [ ] Audio narration and background audio mixing
+- [ ] Broadcast graphics templates and title overlays
+- [ ] Render progress, preview and secure download route
 
 ## Phase 4 — Review and publishing
+- [x] Explicit human approval endpoint before rendering
 - [ ] Approval history and audit log
 - [ ] Export presets for Facebook and YouTube
 - [ ] Optional publishing integrations (explicit approval required)
@@ -29,4 +32,5 @@
 - Never invent facts, quotes, dates or footage attribution.
 - Keep original uploaded media unchanged.
 - Do not publish automatically; require explicit human approval.
-- Validate uploads and restrict file access before public deployment.
+- Keep uploaded media and rendered output private; add authentication before public deployment.
+- Validate actual file content and enforce upload-size limits before public deployment.
