@@ -25,7 +25,8 @@
 - [x] Basic scrolling ticker and timed subtitle overlays; full graphics templates and animated title overlays remain pending
 - [x] Project-scoped MP4 download route (authentication still required before public deployment)
 - [x] Background render jobs with FFmpeg progress polling in the dashboard
-- [ ] In-browser timeline preview and final playback review
+- [x] Basic in-browser timeline clip preview with lower-third, ticker and subtitle overlays
+- [ ] Final playback review of rendered MP4 and pixel-accurate graphics/audio preview
 - [x] Basic Python unit tests and GitHub Actions test workflow
 
 ## Phase 4 — Review and publishing
