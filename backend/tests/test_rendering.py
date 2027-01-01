@@ -96,7 +96,10 @@ class RenderingTests(unittest.TestCase):
                 wait=lambda timeout=None: 0,
             )
             progress = []
-            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), patch("backend.app.rendering.subprocess.Popen", return_value=fake_process) as popen:
+            def fake_popen(command, **kwargs):
+                Path(command[-1]).write_bytes(b"mock mp4")
+                return fake_process
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), patch("backend.app.rendering.subprocess.Popen", side_effect=fake_popen) as popen:
                 result = render_timeline(project, media, output, progress_callback=progress.append)
             self.assertTrue(result.is_file())
             self.assertEqual(progress[-1], 100)
