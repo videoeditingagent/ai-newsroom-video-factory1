@@ -114,6 +114,7 @@ function showPreviewClip() {
   const video = document.querySelector("#preview-video");
   const placeholder = document.querySelector("#preview-placeholder");
   const lower = document.querySelector("#preview-lower-third");
+  const logoPreview = document.querySelector("#preview-logo");
   const breaking = document.querySelector("#preview-breaking");
   const ticker = document.querySelector("#preview-ticker");
   const subtitle = document.querySelector("#preview-subtitle");
@@ -141,6 +142,11 @@ function showPreviewClip() {
   document.querySelector("#preview-title").textContent = title;
   document.querySelector("#preview-detail").textContent = detail;
   document.querySelector("#preview-reporter").textContent = reporter;
+  const selectedLogo = document.querySelector("#graphic-logo").value;
+  if (selectedLogo && activeProjectId) {
+    logoPreview.src = API + "/projects/" + encodeURIComponent(activeProjectId) + "/assets/" + encodeURIComponent(selectedLogo);
+    logoPreview.hidden = false;
+  } else { logoPreview.hidden = true; logoPreview.removeAttribute("src"); }
   const reporterRole = document.querySelector("#graphic-reporter-role").value.trim();
   document.querySelector("#preview-reporter-role").textContent = reporterRole;
   lower.hidden = !(title || detail || reporter || reporterRole);
@@ -250,6 +256,16 @@ async function openProject(id) {
     }));
     const videoAssets = assets.filter(asset => ["jpg","jpeg","png","webp","mp4","mov"].includes(asset.type));
     const audioAssets = assets.filter(asset => ["mp3","wav","m4a","aac"].includes(asset.type));
+    const logoSelector = document.querySelector("#graphic-logo");
+    logoSelector.replaceChildren();
+    const noLogo = document.createElement("option");
+    noLogo.value = ""; noLogo.textContent = "No logo";
+    logoSelector.append(noLogo);
+    assets.filter(asset => ["jpg","jpeg","png","webp"].includes(asset.type)).forEach(asset => {
+      const option = document.createElement("option");
+      option.value = asset.stored_as; option.textContent = asset.name;
+      logoSelector.append(option);
+    });
     const audioSelector = document.querySelector("#timeline-audio");
     audioSelector.replaceChildren();
     const noAudio = document.createElement("option");
@@ -285,6 +301,7 @@ async function openProject(id) {
     document.querySelector("#graphic-detail").value = project.timeline?.graphics?.detail || "";
     document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
     document.querySelector("#graphic-reporter-role").value = project.timeline?.graphics?.reporter_role || "";
+    logoSelector.value = project.timeline?.graphics?.logo_asset || "";
     document.querySelector("#graphic-accent").value = project.timeline?.graphics?.accent_color || "#b91c1c";
     document.querySelector("#graphic-layout").value = project.timeline?.graphics?.layout || "standard";
     document.querySelector("#breaking-enabled").checked = Boolean(project.timeline?.breaking_enabled);
@@ -375,6 +392,7 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
           detail:document.querySelector("#graphic-detail").value,
           reporter:document.querySelector("#graphic-reporter").value,
           reporter_role:document.querySelector("#graphic-reporter-role").value,
+          logo_asset:document.querySelector("#graphic-logo").value || null,
           accent_color:document.querySelector("#graphic-accent").value,
           layout:document.querySelector("#graphic-layout").value
         },
@@ -408,7 +426,7 @@ document.querySelector("#preview-play").addEventListener("click", () => {
   document.querySelector("#preview-play").textContent = "Ⅱ Pause preview";
   showPreviewClip();
 });
-["graphic-title","graphic-detail","graphic-reporter","graphic-reporter-role","graphic-accent","graphic-layout","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
+["graphic-title","graphic-detail","graphic-reporter","graphic-reporter-role","graphic-logo","graphic-accent","graphic-layout","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
 document.querySelector("#render-project").addEventListener("click", async () => {
   if (!activeProjectId) return;
   if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
