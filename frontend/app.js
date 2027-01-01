@@ -142,6 +142,7 @@ function showPreviewClip() {
   document.querySelector("#preview-detail").textContent = detail;
   document.querySelector("#preview-reporter").textContent = reporter;
   lower.hidden = !(title || detail || reporter);
+  lower.style.setProperty("--channel-accent", document.querySelector("#graphic-accent").value || "#b91c1c");
   const breakingEnabled = document.querySelector("#breaking-enabled").checked;
   const breakingText = document.querySelector("#breaking-text").value.trim();
   document.querySelector("#preview-breaking-text").textContent = breakingText;
@@ -280,6 +281,7 @@ async function openProject(id) {
     document.querySelector("#graphic-title").value = project.timeline?.graphics?.title || "";
     document.querySelector("#graphic-detail").value = project.timeline?.graphics?.detail || "";
     document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
+    document.querySelector("#graphic-accent").value = project.timeline?.graphics?.accent_color || "#b91c1c";
     document.querySelector("#breaking-enabled").checked = Boolean(project.timeline?.breaking_enabled);
     document.querySelector("#breaking-text").value = project.timeline?.breaking_text || "";
     document.querySelector("#ticker-text").value = project.timeline?.ticker || "";
@@ -366,7 +368,8 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
         graphics:{
           title:document.querySelector("#graphic-title").value,
           detail:document.querySelector("#graphic-detail").value,
-          reporter:document.querySelector("#graphic-reporter").value
+          reporter:document.querySelector("#graphic-reporter").value,
+          accent_color:document.querySelector("#graphic-accent").value
         },
         breaking_enabled:document.querySelector("#breaking-enabled").checked,
         breaking_text:document.querySelector("#breaking-text").value,
