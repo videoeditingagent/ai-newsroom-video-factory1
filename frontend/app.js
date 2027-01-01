@@ -89,6 +89,17 @@ async function openProject(id) {
       return item;
     }));
     const videoAssets = assets.filter(asset => ["jpg","jpeg","png","webp","mp4","mov"].includes(asset.type));
+    const audioAssets = assets.filter(asset => ["mp3","wav","m4a","aac"].includes(asset.type));
+    const audioSelector = document.querySelector("#timeline-audio");
+    audioSelector.replaceChildren();
+    const noAudio = document.createElement("option");
+    noAudio.value = ""; noAudio.textContent = "No audio track";
+    audioSelector.append(noAudio);
+    audioAssets.forEach(asset => {
+      const option = document.createElement("option");
+      option.value = asset.stored_as; option.textContent = asset.name;
+      audioSelector.append(option);
+    });
     const selector = document.querySelector("#timeline-asset");
     selector.replaceChildren();
     if (!videoAssets.length) {
@@ -107,6 +118,11 @@ async function openProject(id) {
       asset: clip.asset, duration: clip.duration,
       name: assets.find(asset => asset.stored_as === clip.asset)?.name || clip.asset
     }));
+    audioSelector.value = project.timeline?.audio_asset || "";
+    document.querySelector("#audio-volume").value = project.timeline?.audio_volume ?? 1;
+    document.querySelector("#graphic-title").value = project.timeline?.graphics?.title || "";
+    document.querySelector("#graphic-detail").value = project.timeline?.graphics?.detail || "";
+    document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
     drawTimeline();
     document.querySelector("#timeline-status").textContent =
       project.approval?.approved ? "Approved. You can render this saved timeline." : "Save the timeline, then approve it before rendering.";
@@ -162,7 +178,16 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
   try {
     await request("/projects/" + encodeURIComponent(activeProjectId) + "/timeline", {
       method:"PUT", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({clips:timelineClips.map(({asset,duration})=>({asset,duration}))})
+      body:JSON.stringify({
+        clips:timelineClips.map(({asset,duration})=>({asset,duration})),
+        audio_asset:document.querySelector("#timeline-audio").value || null,
+        audio_volume:Number(document.querySelector("#audio-volume").value),
+        graphics:{
+          title:document.querySelector("#graphic-title").value,
+          detail:document.querySelector("#graphic-detail").value,
+          reporter:document.querySelector("#graphic-reporter").value
+        }
+      })
     });
     document.querySelector("#timeline-status").textContent = "Timeline saved. Approval is required before rendering.";
     await loadProjects();
