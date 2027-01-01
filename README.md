@@ -8,7 +8,8 @@ A local-first newsroom video-production workspace for assembling verified news s
 
 ## Implemented
 
-- Create newsroom projects with headline, reporter and script.
+- Create newsroom projects with headline, reporter and script through a dashboard video-production request form.
+- Dashboard overview shows project, draft, approval, rendered-video and uploaded-media counts; filter/search the project list by title, reporter and status.
 - Upload image, video and audio assets to a project (100 MB limit with basic file-signature checks).
 - Preview uploaded images, videos and audio directly in the project media library.
 - Preview timeline clips in sequence with a lower-third, optional breaking-news banner, ticker and playback-synced subtitles before rendering.
