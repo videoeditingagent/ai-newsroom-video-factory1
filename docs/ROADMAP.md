@@ -25,6 +25,7 @@
 - [ ] Full graphics templates, ticker and animated title overlays
 - [x] Project-scoped MP4 download route (authentication still required before public deployment)
 - [ ] Render progress and in-browser preview
+- [x] Basic Python unit tests and GitHub Actions test workflow
 
 ## Phase 4 — Review and publishing
 - [x] Explicit human approval endpoint before rendering
