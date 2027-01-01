@@ -11,7 +11,7 @@
 ## Phase 2 — Production workflow
 - [x] Project detail view and media upload UI
 - [x] Project-owned timeline API (image/video clips and durations)
-- [ ] Timeline drag-and-drop editor in the dashboard
+- [x] Basic visual timeline editor in the dashboard (ordered clips and duration controls)
 - [ ] Media library preview and stronger content-based file validation
 - [ ] Reporter / editor roles and authentication
 - [ ] Lower thirds, ticker and subtitle editor
@@ -20,7 +20,8 @@
 - [x] FFmpeg 16:9 1080p H.264 render pipeline for image/video sequences
 - [ ] Audio narration and background audio mixing
 - [ ] Broadcast graphics templates and title overlays
-- [ ] Render progress, preview and secure download route
+- [x] Project-scoped MP4 download route (authentication still required before public deployment)
+- [ ] Render progress and in-browser preview
 
 ## Phase 4 — Review and publishing
 - [x] Explicit human approval endpoint before rendering
