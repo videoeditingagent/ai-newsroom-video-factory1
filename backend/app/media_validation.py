@@ -1,8 +1,8 @@
 def valid_media_header(suffix: str, header: bytes) -> bool:
     if suffix in {".jpg", ".jpeg"}:
-        return header.startswith(b"\\xff\\xd8\\xff")
+        return header.startswith(bytes([0xFF, 0xD8, 0xFF]))
     if suffix == ".png":
-        return header.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+        return header.startswith(bytes([0x89]) + b"PNG" + bytes([13, 10, 26, 10]))
     if suffix == ".webp":
         return header.startswith(b"RIFF") and header[8:12] == b"WEBP"
     if suffix in {".mp4", ".mov", ".m4a"}:
