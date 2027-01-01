@@ -84,6 +84,27 @@ class RenderingTests(unittest.TestCase):
             self.assertIn("subtitle_0.txt", command_text)
             self.assertIn("between(t,0.5,1.5)", command_text)
 
+
+    def test_reports_progress_from_ffmpeg(self):
+        with TemporaryDirectory() as directory:
+            project, media, output = self.make_project(Path(directory))
+            fake_process = SimpleNamespace(
+                stdout=iter(["out_time_us=1000000\\n", "out_time_ms=1500000\\n", "progress=end\\n"]),
+                stderr=SimpleNamespace(read=lambda: ""),
+                returncode=0,
+                poll=lambda: 0,
+                wait=lambda timeout=None: 0,
+            )
+            progress = []
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), \\
+                 patch("backend.app.rendering.subprocess.Popen", return_value=fake_process) as popen:
+                result = render_timeline(project, media, output, progress_callback=progress.append)
+            self.assertTrue(result.is_file())
+            self.assertEqual(progress[-1], 100)
+            command = popen.call_args.args[0]
+            self.assertIn("-progress", command)
+            self.assertLess(command.index("-progress"), len(command) - 1)
+
     def test_rejects_media_path_outside_media_folder(self):
         with TemporaryDirectory() as directory:
             project, media, output = self.make_project(Path(directory))
