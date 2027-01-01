@@ -70,6 +70,25 @@ function stopPreview() {
 function previewAssetUrl(asset) {
   return API + "/projects/" + encodeURIComponent(activeProjectId) + "/assets/" + encodeURIComponent(asset);
 }
+function showFinalRender(file) {
+  const panel = document.querySelector("#final-review-panel");
+  const player = document.querySelector("#final-review-video");
+  const download = document.querySelector("#final-review-download");
+  const meta = document.querySelector("#final-review-meta");
+  if (!file) {
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+    panel.hidden = true;
+    return;
+  }
+  const base = "/projects/" + encodeURIComponent(activeProjectId) + "/renders/" + encodeURIComponent(file);
+  player.src = API + base + "/preview";
+  download.href = API + base;
+  meta.textContent = file;
+  panel.hidden = false;
+  player.load();
+}
 function showPreviewClip() {
   const image = document.querySelector("#preview-image");
   const video = document.querySelector("#preview-video");
@@ -170,6 +189,8 @@ async function openProject(id) {
   try {
     const project = await request("/projects/" + encodeURIComponent(id));
     activeProjectId = id;
+    const previousRenders = project.renders || [];
+    showFinalRender(previousRenders.length ? previousRenders[previousRenders.length - 1].file : null);
     document.querySelector("#detail-title").textContent = project.title;
     document.querySelector("#detail-meta").textContent = (project.reporter || "Reporter not assigned") + " · " + (project.status || "draft");
     document.querySelector("#detail-script").value = project.script || "";
@@ -373,6 +394,8 @@ document.querySelector("#render-project").addEventListener("click", async () => 
     download.textContent = "Download MP4";
     download.className = "download-link";
     status.append(download);
+    showFinalRender(current.file);
+    document.querySelector("#final-review-panel").scrollIntoView({behavior:"smooth", block:"nearest"});
     await loadProjects();
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
