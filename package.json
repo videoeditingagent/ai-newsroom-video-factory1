@@ -1,0 +1,11 @@
+{
+  "name": "ai-newsroom-video-factory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo Static newsroom dashboard: no compilation step required"
+  },
+  "devDependencies": {
+    "cf": "1.3.1"
+  }
+}
