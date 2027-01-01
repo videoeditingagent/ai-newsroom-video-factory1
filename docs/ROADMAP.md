@@ -17,6 +17,7 @@
 - [x] Editable lower-third headline, detail, reporter name and designation fields
 - [x] Standard, compact and headline lower-third layout presets with channel accent colour
 - [x] Optional channel logo overlay from uploaded project image assets
+- [x] Optional reporter portrait beside the lower-third reporter identity
 - [x] Optional breaking-news banner with editable headline
 - [x] Ticker and timed subtitle editor
 - [x] YouTube, Facebook and broadcast-master 1080p export quality presets
