@@ -82,6 +82,7 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
         "title": str(graphics.get("title") or "").strip()[:120],
         "detail": str(graphics.get("detail") or "").strip()[:120],
         "reporter": str(graphics.get("reporter") or "").strip()[:80],
+        "reporter_role": str(graphics.get("reporter_role") or "").strip()[:80],
     }
     ticker = str(timeline.get("ticker") or "").strip()[:240]
     subtitles = timeline.get("subtitles") or []
@@ -113,7 +114,7 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
             )
             output_label = "breakingout"
 
-        if any(overlay_texts.values()):
+        if any(overlay_texts.values()) or overlay_texts["reporter_role"]:
             layout = graphics.get("layout", "standard")
             layout_positions = {
                 "standard": (830, 250, 865, 930, 1000),
@@ -143,6 +144,14 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
                 overlays.append(
                     f"drawtext=textfile='{text_file.as_posix()}'{font_part}:"
                     f"fontsize={size}:fontcolor={color}:x=90:y={y}:"
+                    "text_shaping=1:shadowcolor=black@0.7:shadowx=2:shadowy=2"
+                )
+            if overlay_texts["reporter_role"]:
+                role_file = temp / "reporter_role.txt"
+                role_file.write_text(overlay_texts["reporter_role"], encoding="utf-8")
+                overlays.append(
+                    f"drawtext=textfile='{role_file.as_posix()}'{font_part}:"
+                    f"fontsize=18:fontcolor=white@0.9:x=90:y={reporter_y + 32}:"
                     "text_shaping=1:shadowcolor=black@0.7:shadowx=2:shadowy=2"
                 )
             filters.append("[accentband]" + ",".join(overlays) + "[graphics]")
