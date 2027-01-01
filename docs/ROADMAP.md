@@ -14,12 +14,15 @@
 - [x] Basic visual timeline editor in the dashboard (ordered clips and duration controls)
 - [ ] Media library preview and stronger content-based file validation
 - [ ] Reporter / editor roles and authentication
-- [ ] Lower thirds, ticker and subtitle editor
+- [x] Basic editable lower-third headline, detail and reporter fields
+- [ ] Ticker and subtitle editor
 
 ## Phase 3 — Rendering
 - [x] FFmpeg 16:9 1080p H.264 render pipeline for image/video sequences
-- [ ] Audio narration and background audio mixing
-- [ ] Broadcast graphics templates and title overlays
+- [x] One narration / background audio track with adjustable volume
+- [ ] Multi-track audio editing and fades
+- [x] Basic broadcast lower-third overlay in rendered video
+- [ ] Full graphics templates, ticker and animated title overlays
 - [x] Project-scoped MP4 download route (authentication still required before public deployment)
 - [ ] Render progress and in-browser preview
 
