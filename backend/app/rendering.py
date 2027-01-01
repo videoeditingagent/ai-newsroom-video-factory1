@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import uuid
 from pathlib import Path
+import re
 from typing import Any, Callable
 
 
@@ -113,7 +114,12 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
             output_label = "breakingout"
 
         if any(overlay_texts.values()):
-            filters.append(f"[{output_label}]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.82:t=fill[band]")
+            accent = str(graphics.get("accent_color") or "#b91c1c")
+            if not re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
+                accent = "#b91c1c"
+            accent_ffmpeg = "0x" + accent[1:]
+            filters.append(f"[{output_label}]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.88:t=fill[band]")
+            filters.append(f"[band]drawbox=x=0:y=830:w=18:h=250:color={accent_ffmpeg}:t=fill[accentband]")
             overlays = []
             for name, value, y, size, color in (
                 ("title", overlay_texts["title"], 865, 48, "white"),
@@ -129,7 +135,7 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
                     f"fontsize={size}:fontcolor={color}:x=90:y={y}:"
                     "text_shaping=1:shadowcolor=black@0.7:shadowx=2:shadowy=2"
                 )
-            filters.append("[band]" + ",".join(overlays) + "[graphics]")
+            filters.append("[accentband]" + ",".join(overlays) + "[graphics]")
             output_label = "graphics"
 
         for index, cue in enumerate(subtitles[:200]):
