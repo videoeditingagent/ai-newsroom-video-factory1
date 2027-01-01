@@ -14,7 +14,8 @@
 - [x] Basic visual timeline editor in the dashboard (ordered clips and duration controls)
 - [x] Media library image/video/audio preview and basic file-signature validation (deeper media decoding checks remain pending)
 - [ ] Reporter / editor roles and authentication
-- [x] Basic editable lower-third headline, detail and reporter fields
+- [x] Editable lower-third headline, detail and reporter fields
+- [x] Standard, compact and headline lower-third layout presets with channel accent colour
 - [x] Optional breaking-news banner with editable headline
 - [x] Ticker and timed subtitle editor
 - [x] YouTube, Facebook and broadcast-master 1080p export quality presets
