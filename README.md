@@ -18,7 +18,7 @@ A local-first newsroom video-production workspace for assembling verified news s
 - Add a basic lower-third headline, detail/location and reporter name.
 - Render an approved timeline to 1920×1080, 30 FPS, H.264 MP4.
 - Run rendering as a background job and poll live FFmpeg progress from the dashboard.
-- Download a rendered MP4 through a project-scoped endpoint.
+- Review the final rendered MP4 in an inline video player and download it through project-scoped endpoints.
 - Require an explicit human approval action before rendering.
 - Keep original uploaded media unchanged.
 
