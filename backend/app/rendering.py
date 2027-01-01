@@ -89,6 +89,17 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
             raise ValueError("Channel logo file is missing")
         logo_index = len(clips) + (1 if audio_index is not None else 0)
         command += ["-loop", "1", "-i", str(logo_path)]
+    reporter_photo_asset = graphics.get("reporter_photo_asset")
+    reporter_photo_index = None
+    if reporter_photo_asset:
+        photo = assets.get(reporter_photo_asset)
+        if not photo or photo.get("type") not in {"jpg", "jpeg", "png", "webp"}:
+            raise ValueError("Reporter photo must be an uploaded image asset")
+        photo_path = (media_dir / reporter_photo_asset).resolve()
+        if photo_path.parent != media_dir.resolve() or not photo_path.is_file():
+            raise ValueError("Reporter photo file is missing")
+        reporter_photo_index = len(clips) + (1 if audio_index is not None else 0) + (1 if logo_index is not None else 0)
+        command += ["-loop", "1", "-i", str(photo_path)]
     overlay_texts = {
         "title": str(graphics.get("title") or "").strip()[:120],
         "detail": str(graphics.get("detail") or "").strip()[:120],
@@ -152,9 +163,10 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
                     continue
                 text_file = temp / f"{name}.txt"
                 text_file.write_text(value, encoding="utf-8")
+                text_x = 170 if reporter_photo_index is not None and name == "reporter" else 90
                 overlays.append(
                     f"drawtext=textfile='{text_file.as_posix()}'{font_part}:"
-                    f"fontsize={size}:fontcolor={color}:x=90:y={y}:"
+                    f"fontsize={size}:fontcolor={color}:x={text_x}:y={y}:"
                     "text_shaping=1:shadowcolor=black@0.7:shadowx=2:shadowy=2"
                 )
             if overlay_texts["reporter_role"]:
@@ -162,11 +174,19 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
                 role_file.write_text(overlay_texts["reporter_role"], encoding="utf-8")
                 overlays.append(
                     f"drawtext=textfile='{role_file.as_posix()}'{font_part}:"
-                    f"fontsize=18:fontcolor=white@0.9:x=90:y={reporter_y + 32}:"
+                    f"fontsize=18:fontcolor=white@0.9:x={170 if reporter_photo_index is not None else 90}:y={reporter_y + 32}:"
                     "text_shaping=1:shadowcolor=black@0.7:shadowx=2:shadowy=2"
                 )
             filters.append("[accentband]" + ",".join(overlays) + "[graphics]")
             output_label = "graphics"
+
+        if reporter_photo_index is not None:
+            filters.append(
+                f"[{reporter_photo_index}:v:0]scale=104:104:force_original_aspect_ratio=increase,"
+                "crop=104:104,setsar=1[reporterportrait];"
+                f"[{output_label}][reporterportrait]overlay=48:{reporter_y - 22}:shortest=1[reporterphotoout]"
+            )
+            output_label = "reporterphotoout"
 
         if logo_index is not None:
             filters.append(
