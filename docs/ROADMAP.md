@@ -12,7 +12,7 @@
 - [x] Project detail view and media upload UI
 - [x] Project-owned timeline API (image/video clips and durations)
 - [x] Basic visual timeline editor in the dashboard (ordered clips and duration controls)
-- [ ] Media library preview and stronger content-based file validation
+- [x] Media library image/video/audio preview and basic file-signature validation (deeper media decoding checks remain pending)
 - [ ] Reporter / editor roles and authentication
 - [x] Basic editable lower-third headline, detail and reporter fields
 - [x] Ticker and timed subtitle editor
