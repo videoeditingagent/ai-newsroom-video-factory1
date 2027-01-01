@@ -53,6 +53,7 @@
           <div class="preview-heading"><strong>Timeline preview</strong><span id="preview-counter">No clips</span></div>
           <div class="preview-screen" id="preview-screen">
             <div class="preview-placeholder" id="preview-placeholder">Add a clip to see your video preview</div>
+            <img id="preview-logo" class="preview-channel-logo" alt="Channel logo" hidden>
             <div class="preview-breaking" id="preview-breaking" hidden><strong>BREAKING NEWS</strong><span id="preview-breaking-text"></span></div>
             <img id="preview-image" alt="Current timeline clip preview" hidden>
             <video id="preview-video" playsinline hidden></video>
@@ -89,6 +90,8 @@
           <label>Short detail<input id="graphic-detail" maxlength="120" placeholder="Location / key detail"></label>
           <label>Reporter name<input id="graphic-reporter" maxlength="80" placeholder="Reporter name"></label>
           <label>Reporter designation<input id="graphic-reporter-role" maxlength="80" placeholder="Staff reporter / Correspondent"></label>
+          <label>Channel logo<select id="graphic-logo"><option value="">No logo</option></select></label>
+          <p class="detail-meta">লোগো যোগ করতে Story media-তে PNG, JPG বা WebP ফাইল আপলোড করুন। স্বচ্ছ PNG সবচেয়ে ভালো।</p>
           <label>Channel accent colour<input id="graphic-accent" type="color" value="#b91c1c"></label>
           <label>Lower-third layout<select id="graphic-layout"><option value="standard">Standard · three-line</option><option value="compact">Compact · slim strap</option><option value="headline">Headline · large title</option></select></label>
         </div>
