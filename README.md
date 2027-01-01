@@ -17,6 +17,7 @@ A local-first newsroom video-production workspace for assembling verified news s
 - Select one narration or background-audio file and adjust its volume.
 - Add a basic lower-third headline, detail/location, reporter name and reporter designation.
 - Choose standard, compact or headline lower-third layouts, with a configurable channel accent colour.
+- Add an uploaded channel logo to the timeline preview and rendered video (transparent PNG recommended).
 - Enable an optional red breaking-news banner with an editable headline.
 - Render an approved timeline to 1920×1080, 30 FPS, H.264 MP4.
 - Choose YouTube 1080p, Facebook 1080p or Broadcast Master export quality profiles (all remain 16:9 landscape).
