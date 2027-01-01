@@ -5,10 +5,11 @@ import subprocess
 import tempfile
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 
-def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path) -> Path:
+def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
+                    progress_callback: Callable[[int], None] | None = None) -> Path:
     """Render an approved project timeline to a 1080p H.264 MP4."""
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
@@ -145,10 +146,40 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path) 
 
         filters.extend(_audio_filters(timeline, audio_index, total_duration))
         command += _output_args(filters, output_label, audio_index, total_duration, output)
-        result = subprocess.run(command, capture_output=True, text=True, timeout=3600)
-        if result.returncode:
-            output.unlink(missing_ok=True)
-            raise RuntimeError(result.stderr[-2000:] or "FFmpeg render failed")
+        if progress_callback is None:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=3600)
+            if result.returncode:
+                output.unlink(missing_ok=True)
+                raise RuntimeError(result.stderr[-2000:] or "FFmpeg render failed")
+        else:
+            command += ["-progress", "pipe:1", "-nostats"]
+            try:
+                process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                           text=True, bufsize=1)
+                assert process.stdout is not None
+                for line in process.stdout:
+                    key, separator, value = line.strip().partition("=")
+                    if not separator:
+                        continue
+                    if key in {"out_time_us", "out_time_ms"}:
+                        try:
+                            elapsed = int(value) / 1_000_000
+                            progress_callback(int(elapsed / total_duration * 100))
+                        except (ValueError, ZeroDivisionError):
+                            pass
+                    elif key == "progress" and value == "end":
+                        progress_callback(100)
+                stderr = process.stderr.read() if process.stderr else ""
+                return_code = process.wait(timeout=3600)
+            except Exception:
+                if "process" in locals() and process.poll() is None:
+                    process.kill()
+                    process.wait()
+                output.unlink(missing_ok=True)
+                raise
+            if return_code:
+                output.unlink(missing_ok=True)
+                raise RuntimeError(stderr[-2000:] or "FFmpeg render failed")
     return output
 
 
