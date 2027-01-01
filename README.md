@@ -11,6 +11,7 @@ A local-first newsroom video-production workspace for assembling verified news s
 - Create newsroom projects with headline, reporter and script.
 - Upload image, video and audio assets to a project (100 MB limit with basic file-signature checks).
 - Preview uploaded images, videos and audio directly in the project media library.
+- Preview timeline clips in sequence with a basic lower-third, ticker and subtitle overlay before rendering.
 - Add scrolling ticker text and timed subtitle cues to rendered videos.
 - Arrange image/video clips in order and set each clip duration.
 - Select one narration or background-audio file and adjust its volume.
@@ -63,7 +64,7 @@ The tests mock the FFmpeg process. They verify command construction and path che
 
 - Full multi-track audio editing, fades and ducking.
 - Advanced animated graphics and full broadcast template editor.
-- In-browser timeline preview before rendering and final playback review.
+- Final playback review of the rendered MP4 and pixel-accurate graphics/audio preview.
 - Authentication, user roles, audit history and production-grade approval identity.
 - Malware scanning and deeper media decoding validation.
 - Production deployment configuration and automated publishing.
