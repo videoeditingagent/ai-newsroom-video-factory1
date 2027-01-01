@@ -114,17 +114,27 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
             output_label = "breakingout"
 
         if any(overlay_texts.values()):
+            layout = graphics.get("layout", "standard")
+            layout_positions = {
+                "standard": (830, 250, 865, 930, 1000),
+                "compact": (900, 180, 920, 970, 1020),
+                "headline": (870, 210, 905, 975, 1030),
+            }
+            if layout not in layout_positions:
+                layout = "standard"
+            band_y, band_h, title_y, detail_y, reporter_y = layout_positions[layout]
             accent = str(graphics.get("accent_color") or "#b91c1c")
             if not re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
                 accent = "#b91c1c"
             accent_ffmpeg = "0x" + accent[1:]
-            filters.append(f"[{output_label}]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.88:t=fill[band]")
-            filters.append(f"[band]drawbox=x=0:y=830:w=18:h=250:color={accent_ffmpeg}:t=fill[accentband]")
+            filters.append(f"[{output_label}]drawbox=x=0:y={band_y}:w=iw:h={band_h}:color=0x101A2B@0.88:t=fill[band]")
+            filters.append(f"[band]drawbox=x=0:y={band_y}:w=18:h={band_h}:color={accent_ffmpeg}:t=fill[accentband]")
             overlays = []
+            title_size = 54 if layout == "headline" else (38 if layout == "compact" else 48)
             for name, value, y, size, color in (
-                ("title", overlay_texts["title"], 865, 48, "white"),
-                ("detail", overlay_texts["detail"], 930, 30, "white"),
-                ("reporter", overlay_texts["reporter"], 1000, 25, "0xF4C66A"),
+                ("title", overlay_texts["title"], title_y, title_size, "white"),
+                ("detail", overlay_texts["detail"], detail_y, 26 if layout == "compact" else 30, "white"),
+                ("reporter", overlay_texts["reporter"], reporter_y, 22 if layout == "compact" else 25, "0xF4C66A"),
             ):
                 if not value:
                     continue
