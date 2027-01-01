@@ -67,6 +67,8 @@ class TimelineUpdate(BaseModel):
     audio_asset: str | None = Field(default=None, max_length=180)
     audio_volume: float = Field(default=1.0, ge=0.0, le=2.0)
     graphics: TimelineGraphics = Field(default_factory=TimelineGraphics)
+    breaking_enabled: bool = False
+    breaking_text: str = Field(default="", max_length=120)
     ticker: str = Field(default="", max_length=240)
     ticker_speed: int = Field(default=90, ge=30, le=200)
     subtitles: list[SubtitleCue] = Field(default_factory=list, max_length=200)
@@ -209,6 +211,8 @@ def update_timeline(project_id: str, payload: TimelineUpdate) -> dict[str, Any]:
         "audio_asset": payload.audio_asset,
         "audio_volume": payload.audio_volume,
         "graphics": payload.graphics.model_dump(),
+        "breaking_enabled": payload.breaking_enabled,
+        "breaking_text": payload.breaking_text.strip(),
         "ticker": payload.ticker.strip(),
         "ticker_speed": payload.ticker_speed,
         "subtitles": [cue.model_dump() for cue in payload.subtitles],
