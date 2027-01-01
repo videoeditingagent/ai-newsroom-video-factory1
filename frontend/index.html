@@ -11,19 +11,22 @@
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">N</div><div><strong>NEWSROOM</strong><small>VIDEO FACTORY</small></div></div>
     <div class="side-label">WORKSPACE</div>
-    <a class="nav active" href="#"><span>▦</span> Overview</a>
-    <a class="nav" href="#projects"><span>▤</span> Projects</a>
+    <a class="nav active" href="#overview"><span>▦</span> Overview</a>
+    <a class="nav" href="#projects"><span>▤</span> Projects & requests</a>
     <a class="nav" href="#workflow"><span>◷</span> Production workflow</a>
     <div class="side-bottom"><span class="status-dot"></span> Local workspace</div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><span class="eyebrow">NEWS PRODUCTION / DASHBOARD</span><h1>Good evening, newsroom.</h1><p>Turn verified stories into broadcast-ready video packages.</p></div><div class="top-actions"><span class="pill"><i></i> Human review enabled</span></div></header>
+    <header class="topbar" id="overview"><div><span class="eyebrow">NEWS PRODUCTION / CONTROL ROOM</span><h1>Newsroom dashboard</h1><p>সব নিউজ প্রজেক্ট, ভিডিও তৈরির অনুরোধ ও কাজের অবস্থা এক জায়গায় দেখুন।</p></div><div class="top-actions"><span class="pill"><i></i> Human review enabled</span><button class="secondary" id="refresh-dashboard" type="button">↻ Refresh</button></div></header>
     <section class="stats">
-      <article class="stat"><span>ALL PROJECTS</span><strong id="project-count">—</strong><small>Saved in this workspace</small></article>
-      <article class="stat"><span>IN PROGRESS</span><strong id="progress-count">—</strong><small>Drafts awaiting production</small></article>
-      <article class="stat"><span>READY FOR REVIEW</span><strong>0</strong><small>Approval required</small></article>
+      <article class="stat"><span>মোট প্রজেক্ট</span><strong id="project-count">—</strong><small>সব সংরক্ষিত নিউজ</small></article>
+      <article class="stat"><span>নতুন / চলমান</span><strong id="progress-count">—</strong><small>Draft projects</small></article>
+      <article class="stat"><span>অনুমোদনের অপেক্ষায়</span><strong id="review-count">—</strong><small>Timeline প্রস্তুত, approval বাকি</small></article>
+      <article class="stat"><span>ভিডিও তৈরি হয়েছে</span><strong id="rendered-count">—</strong><small>Rendered MP4</small></article>
+      <article class="stat"><span>মিডিয়া ফাইল</span><strong id="media-count">—</strong><small>ছবি, ভিডিও ও অডিও</small></article>
     </section>
-    <section class="section-head" id="projects"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Recent projects</h2></div><button class="primary" id="new-project">＋ New project</button></section>
+    <section class="request-banner"><div><span class="eyebrow">START A PRODUCTION</span><h2>নতুন ভিডিও তৈরির অনুরোধ পাঠান</h2><p>নিউজের শিরোনাম, রিপোর্টারের নাম ও যাচাইকৃত স্ক্রিপ্ট দিন। এরপর মিডিয়া আপলোড, টাইমলাইন ও ভিডিও রেন্ডার করতে পারবেন।</p></div><button class="primary" id="new-project">＋ ভিডিও রিকুয়েস্ট</button></section>
+    <section class="section-head" id="projects"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>সব প্রজেক্ট ও রিকুয়েস্ট</h2></div><div class="project-tools"><input id="project-search" type="search" placeholder="শিরোনাম / রিপোর্টার খুঁজুন"><select id="project-filter" aria-label="Filter projects"><option value="all">সব স্ট্যাটাস</option><option value="draft">Draft</option><option value="approved">Approved</option><option value="rendered">Rendered</option></select></div></section>
     <section id="project-list" class="project-list"><div class="empty"><div class="empty-icon">▧</div><h3>No stories yet</h3><p>Create your first newsroom project to organize its script and media assets.</p><button class="primary" id="empty-create">Create first project</button></div></section>
     <section class="workflow" id="workflow"><div><span class="eyebrow">PRODUCTION PIPELINE</span><h2>From story to screen</h2><p>Each story moves through a clear, reviewable process.</p></div><div class="steps"><div><b>01</b><strong>Story & script</strong><small>Prepare verified copy</small></div><div><b>02</b><strong>Media library</strong><small>Add images and footage</small></div><div><b>03</b><strong>Video assembly</strong><small>Build the video package</small></div><div><b>04</b><strong>Human approval</strong><small>Review before publishing</small></div></div></section>
     <footer>AI Newsroom Video Factory <span>Version 0.5.0 · Early development</span></footer>
@@ -31,11 +34,11 @@
   <dialog id="project-dialog">
     <form id="project-form">
       <div class="dialog-head"><div><span class="eyebrow">NEW STORY</span><h2>Create a project</h2></div><button type="button" class="close" id="close-dialog">×</button></div>
-      <label>Story title<input name="title" maxlength="120" required placeholder="Enter the news headline"></label>
-      <label>Reporter name<input name="reporter" maxlength="100" placeholder="Reporter / correspondent"></label>
-      <label>News script<textarea name="script" rows="6" placeholder="Paste the approved news script here..."></textarea></label>
-      <p class="hint">A project is saved as a draft. Publishing always requires human approval.</p>
-      <button class="primary full" type="submit">Create project</button>
+      <label>নিউজের শিরোনাম<input name="title" maxlength="120" required placeholder="সংবাদের শিরোনাম লিখুন"></label>
+      <label>রিপোর্টার / দায়িত্বপ্রাপ্ত ব্যক্তি<input name="reporter" maxlength="100" placeholder="রিপোর্টারের নাম"></label>
+      <label>যাচাইকৃত নিউজ স্ক্রিপ্ট<textarea name="script" rows="6" placeholder="অনুমোদিত সংবাদ স্ক্রিপ্ট এখানে দিন..."></textarea></label>
+      <p class="hint">রিকুয়েস্ট জমা হলে Draft হিসেবে সংরক্ষিত হবে। মিডিয়া ও টাইমলাইন যোগ করে অনুমোদনের পরই ভিডিও রেন্ডার হবে।</p>
+      <button class="primary full" type="submit">ভিডিও তৈরির রিকুয়েস্ট জমা দিন</button>
       <p id="form-error" class="error"></p>
     </form>
   </dialog>
