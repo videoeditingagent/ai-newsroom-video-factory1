@@ -23,7 +23,7 @@ OUTPUTS = DATA / "renders"
 for folder in (PROJECTS, MEDIA, OUTPUTS):
     folder.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="AI Newsroom Video Factory API", version="0.3.0")
+app = FastAPI(title="AI Newsroom Video Factory API", version="0.4.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8080", "http://127.0.0.1:8080"],
@@ -91,7 +91,7 @@ def save_project(path: Path, project: dict[str, Any]) -> None:
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "newsroom-api", "version": "0.3.0"}
+    return {"status": "ok", "service": "newsroom-api", "version": "0.4.0"}
 
 
 @app.get("/api/projects")
