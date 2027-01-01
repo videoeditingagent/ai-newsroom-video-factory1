@@ -152,7 +152,7 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
                 output.unlink(missing_ok=True)
                 raise RuntimeError(result.stderr[-2000:] or "FFmpeg render failed")
         else:
-            command += ["-progress", "pipe:1", "-nostats"]
+            command[-1:-1] = ["-progress", "pipe:1", "-nostats"]
             try:
                 process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                            text=True, bufsize=1)
