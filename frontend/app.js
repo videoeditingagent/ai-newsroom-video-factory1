@@ -11,6 +11,7 @@ let previewIndex = 0;
 let previewPlaying = false;
 let previewTimer = null;
 let previewStartedAt = 0;
+let subtitleRefreshTimer = null;
 
 async function request(path, options) {
   const response = await fetch(API + path, options);
@@ -63,6 +64,8 @@ function stopPreview() {
   previewPlaying = false;
   if (previewTimer) clearTimeout(previewTimer);
   previewTimer = null;
+  if (subtitleRefreshTimer) clearInterval(subtitleRefreshTimer);
+  subtitleRefreshTimer = null;
   const video = document.querySelector("#preview-video");
   video.pause();
   document.querySelector("#preview-play").textContent = "▶ Play preview";
@@ -89,18 +92,36 @@ function showFinalRender(file) {
   panel.hidden = false;
   player.load();
 }
+function updatePreviewSubtitle() {
+  const subtitle = document.querySelector("#preview-subtitle");
+  if (!timelineClips.length) { subtitle.hidden = true; return; }
+  const prior = timelineClips.slice(0, previewIndex).reduce((sum, item) => sum + item.duration, 0);
+  const video = document.querySelector("#preview-video");
+  const elapsedInClip = previewPlaying
+    ? (!video.hidden && Number.isFinite(video.currentTime) ? video.currentTime : Math.max(0, (Date.now() - previewStartedAt) / 1000))
+    : 0;
+  const elapsed = prior + elapsedInClip;
+  const cue = subtitleCues.find(item => elapsed >= item.start && elapsed < item.end);
+  subtitle.textContent = cue ? cue.text : "";
+  subtitle.hidden = !cue;
+  const counter = document.querySelector("#preview-counter");
+  const total = timelineClips.reduce((sum, item) => sum + item.duration, 0);
+  counter.textContent = (previewIndex + 1) + " / " + timelineClips.length + " · " +
+    Math.min(total, elapsed).toFixed(1) + " / " + total.toFixed(1) + " sec";
+}
 function showPreviewClip() {
   const image = document.querySelector("#preview-image");
   const video = document.querySelector("#preview-video");
   const placeholder = document.querySelector("#preview-placeholder");
   const lower = document.querySelector("#preview-lower-third");
+  const breaking = document.querySelector("#preview-breaking");
   const ticker = document.querySelector("#preview-ticker");
   const subtitle = document.querySelector("#preview-subtitle");
   image.hidden = true; video.hidden = true; placeholder.hidden = true;
   if (!timelineClips.length) {
     stopPreview(); placeholder.hidden = false; placeholder.textContent = "Add a clip to see your video preview";
     document.querySelector("#preview-counter").textContent = "No clips";
-    lower.hidden = true; ticker.hidden = true; subtitle.hidden = true; return;
+    lower.hidden = true; ticker.hidden = true; subtitle.hidden = true; breaking.hidden = true; return;
   }
   previewIndex = Math.max(0, Math.min(previewIndex, timelineClips.length - 1));
   const clip = timelineClips[previewIndex];
@@ -121,11 +142,13 @@ function showPreviewClip() {
   document.querySelector("#preview-detail").textContent = detail;
   document.querySelector("#preview-reporter").textContent = reporter;
   lower.hidden = !(title || detail || reporter);
+  const breakingEnabled = document.querySelector("#breaking-enabled").checked;
+  const breakingText = document.querySelector("#breaking-text").value.trim();
+  document.querySelector("#preview-breaking-text").textContent = breakingText;
+  breaking.hidden = !(breakingEnabled && breakingText);
   const tickerText = document.querySelector("#ticker-text").value.trim();
   ticker.textContent = tickerText; ticker.hidden = !tickerText;
-  const elapsed = timelineClips.slice(0, previewIndex).reduce((sum, item) => sum + item.duration, 0);
-  const cue = subtitleCues.find(item => elapsed >= item.start && elapsed < item.end);
-  subtitle.textContent = cue ? cue.text : ""; subtitle.hidden = !cue;
+  updatePreviewSubtitle();
   if (previewPlaying) startCurrentPreviewClip();
 }
 function startCurrentPreviewClip() {
@@ -133,6 +156,8 @@ function startCurrentPreviewClip() {
   const clip = timelineClips[previewIndex];
   const video = document.querySelector("#preview-video");
   const isVideo = !video.hidden;
+  previewStartedAt = Date.now() - (isVideo ? (video.currentTime || 0) * 1000 : 0);
+  if (!subtitleRefreshTimer) subtitleRefreshTimer = setInterval(updatePreviewSubtitle, 120);
   if (isVideo) {
     video.controls = false;
     const remaining = Math.max(0.1, clip.duration - (video.currentTime || 0));
@@ -254,6 +279,8 @@ async function openProject(id) {
     document.querySelector("#graphic-title").value = project.timeline?.graphics?.title || "";
     document.querySelector("#graphic-detail").value = project.timeline?.graphics?.detail || "";
     document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
+    document.querySelector("#breaking-enabled").checked = Boolean(project.timeline?.breaking_enabled);
+    document.querySelector("#breaking-text").value = project.timeline?.breaking_text || "";
     document.querySelector("#ticker-text").value = project.timeline?.ticker || "";
     document.querySelector("#ticker-speed").value = project.timeline?.ticker_speed ?? 90;
     subtitleCues = (project.timeline?.subtitles || []).map(cue => ({start:cue.start,end:cue.end,text:cue.text}));
@@ -339,6 +366,8 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
           detail:document.querySelector("#graphic-detail").value,
           reporter:document.querySelector("#graphic-reporter").value
         },
+        breaking_enabled:document.querySelector("#breaking-enabled").checked,
+        breaking_text:document.querySelector("#breaking-text").value,
         ticker:document.querySelector("#ticker-text").value,
         ticker_speed:Number(document.querySelector("#ticker-speed").value),
         subtitles:subtitleCues
@@ -367,7 +396,7 @@ document.querySelector("#preview-play").addEventListener("click", () => {
   document.querySelector("#preview-play").textContent = "Ⅱ Pause preview";
   showPreviewClip();
 });
-["graphic-title","graphic-detail","graphic-reporter","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
+["graphic-title","graphic-detail","graphic-reporter","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
 document.querySelector("#render-project").addEventListener("click", async () => {
   if (!activeProjectId) return;
   if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
