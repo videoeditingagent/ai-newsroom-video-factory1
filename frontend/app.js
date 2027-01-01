@@ -401,7 +401,7 @@ document.querySelector("#preview-play").addEventListener("click", () => {
   document.querySelector("#preview-play").textContent = "Ⅱ Pause preview";
   showPreviewClip();
 });
-["graphic-title","graphic-detail","graphic-reporter","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
+["graphic-title","graphic-detail","graphic-reporter","graphic-accent","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
 document.querySelector("#render-project").addEventListener("click", async () => {
   if (!activeProjectId) return;
   if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
