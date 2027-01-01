@@ -50,11 +50,20 @@ class TimelineGraphics(BaseModel):
     reporter: str = Field(default="", max_length=80)
 
 
+class SubtitleCue(BaseModel):
+    start: float = Field(ge=0, le=1800)
+    end: float = Field(gt=0, le=1800)
+    text: str = Field(min_length=1, max_length=240)
+
+
 class TimelineUpdate(BaseModel):
     clips: list[TimelineClip] = Field(min_length=1, max_length=100)
     audio_asset: str | None = Field(default=None, max_length=180)
     audio_volume: float = Field(default=1.0, ge=0.0, le=2.0)
     graphics: TimelineGraphics = Field(default_factory=TimelineGraphics)
+    ticker: str = Field(default="", max_length=240)
+    ticker_speed: int = Field(default=90, ge=30, le=200)
+    subtitles: list[SubtitleCue] = Field(default_factory=list, max_length=200)
 
 
 def safe_id(value: str) -> str:
@@ -147,12 +156,23 @@ def update_timeline(project_id: str, payload: TimelineUpdate) -> dict[str, Any]:
         audio = next((item for item in project["assets"] if item["stored_as"] == payload.audio_asset), None)
         if not audio or audio["type"] not in {"mp3", "wav", "m4a", "aac"}:
             raise HTTPException(status_code=400, detail="Audio must be an uploaded audio asset")
+    total_duration = sum(clip.duration for clip in payload.clips)
+    if total_duration > 1800:
+        raise HTTPException(status_code=400, detail="A timeline cannot exceed 30 minutes")
+    for cue in payload.subtitles:
+        if cue.end <= cue.start:
+            raise HTTPException(status_code=400, detail="Subtitle end must be later than its start")
+        if cue.end > total_duration:
+            raise HTTPException(status_code=400, detail="Subtitle timing cannot exceed the timeline duration")
     project["timeline"] = {
         "width": 1920, "height": 1080, "fps": 30,
         "clips": [clip.model_dump() for clip in payload.clips],
         "audio_asset": payload.audio_asset,
         "audio_volume": payload.audio_volume,
         "graphics": payload.graphics.model_dump(),
+        "ticker": payload.ticker.strip(),
+        "ticker_speed": payload.ticker_speed,
+        "subtitles": [cue.model_dump() for cue in payload.subtitles],
     }
     project["approval"] = {"required": True, "approved": False, "approved_at": None}
     project["status"] = "draft"
