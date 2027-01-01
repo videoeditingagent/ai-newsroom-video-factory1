@@ -5,6 +5,7 @@ const form = document.querySelector("#project-form");
 const errorBox = document.querySelector("#form-error");
 const detailDialog = document.querySelector("#detail-dialog");
 let activeProjectId = null;
+let timelineClips = [];
 
 async function request(path, options) {
   const response = await fetch(API + path, options);
@@ -53,12 +54,31 @@ async function loadProjects() {
     document.querySelector("#progress-count").textContent = "—";
   }
 }
+function drawTimeline() {
+  const container = document.querySelector("#timeline-clips");
+  if (!timelineClips.length) {
+    container.innerHTML = '<li class="timeline-empty">No clips added yet.</li>';
+    return;
+  }
+  container.replaceChildren(...timelineClips.map((clip, index) => {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = (index + 1) + ". " + clip.name + " — " + clip.duration + " sec";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "clip-remove";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => { timelineClips.splice(index, 1); drawTimeline(); });
+    item.append(label, remove);
+    return item;
+  }));
+}
 async function openProject(id) {
   try {
     const project = await request("/projects/" + encodeURIComponent(id));
     activeProjectId = id;
     document.querySelector("#detail-title").textContent = project.title;
-    document.querySelector("#detail-meta").textContent = (project.reporter || "Reporter not assigned") + " · Draft";
+    document.querySelector("#detail-meta").textContent = (project.reporter || "Reporter not assigned") + " · " + (project.status || "draft");
     document.querySelector("#detail-script").value = project.script || "";
     const assets = project.assets || [];
     document.querySelector("#asset-count").textContent = assets.length + " media file(s)";
@@ -68,6 +88,28 @@ async function openProject(id) {
       item.textContent = asset.name + " (" + asset.type + ")";
       return item;
     }));
+    const videoAssets = assets.filter(asset => ["jpg","jpeg","png","webp","mp4","mov"].includes(asset.type));
+    const selector = document.querySelector("#timeline-asset");
+    selector.replaceChildren();
+    if (!videoAssets.length) {
+      const option = document.createElement("option");
+      option.value = ""; option.textContent = "Upload an image or video first";
+      selector.append(option);
+    } else {
+      videoAssets.forEach(asset => {
+        const option = document.createElement("option");
+        option.value = asset.stored_as;
+        option.textContent = asset.name;
+        selector.append(option);
+      });
+    }
+    timelineClips = (project.timeline?.clips || []).map(clip => ({
+      asset: clip.asset, duration: clip.duration,
+      name: assets.find(asset => asset.stored_as === clip.asset)?.name || clip.asset
+    }));
+    drawTimeline();
+    document.querySelector("#timeline-status").textContent =
+      project.approval?.approved ? "Approved. You can render this saved timeline." : "Save the timeline, then approve it before rendering.";
     document.querySelector("#asset-error").textContent = "";
     document.querySelector("#asset-file").value = "";
     detailDialog.showModal();
@@ -99,6 +141,52 @@ document.querySelector("#asset-form").addEventListener("submit", async event => 
     await openProject(activeProjectId);
     await loadProjects();
   } catch (error) { document.querySelector("#asset-error").textContent = error.message; }
+});
+
+document.querySelector("#add-clip").addEventListener("click", () => {
+  const asset = document.querySelector("#timeline-asset").value;
+  const duration = Number(document.querySelector("#clip-duration").value);
+  if (!asset) { document.querySelector("#timeline-status").textContent = "Upload an image or video first."; return; }
+  if (!Number.isFinite(duration) || duration < 0.5 || duration > 300) {
+    document.querySelector("#timeline-status").textContent = "Duration must be between 0.5 and 300 seconds."; return;
+  }
+  const option = document.querySelector("#timeline-asset").selectedOptions[0];
+  timelineClips.push({asset, duration, name:option.textContent});
+  drawTimeline();
+  document.querySelector("#timeline-status").textContent = "Clip added. Save the timeline when ready.";
+});
+document.querySelector("#save-timeline").addEventListener("click", async () => {
+  if (!activeProjectId || !timelineClips.length) {
+    document.querySelector("#timeline-status").textContent = "Add at least one clip before saving."; return;
+  }
+  try {
+    await request("/projects/" + encodeURIComponent(activeProjectId) + "/timeline", {
+      method:"PUT", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({clips:timelineClips.map(({asset,duration})=>({asset,duration}))})
+    });
+    document.querySelector("#timeline-status").textContent = "Timeline saved. Approval is required before rendering.";
+    await loadProjects();
+  } catch (error) { document.querySelector("#timeline-status").textContent = error.message; }
+});
+document.querySelector("#approve-project").addEventListener("click", async () => {
+  if (!activeProjectId) return;
+  if (!confirm("আপনি কি এই ভিডিও টাইমলাইনটি রেন্ডারের জন্য অনুমোদন করছেন?")) return;
+  try {
+    await request("/projects/" + encodeURIComponent(activeProjectId) + "/approve", {method:"POST"});
+    document.querySelector("#timeline-status").textContent = "Approved by your action. You may now render.";
+    await loadProjects();
+  } catch (error) { document.querySelector("#timeline-status").textContent = error.message; }
+});
+document.querySelector("#render-project").addEventListener("click", async () => {
+  if (!activeProjectId) return;
+  if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
+  const status = document.querySelector("#timeline-status");
+  status.textContent = "Rendering… Please keep this page open.";
+  try {
+    const result = await request("/projects/" + encodeURIComponent(activeProjectId) + "/render", {method:"POST"});
+    status.textContent = "Render complete: " + result.file + " (saved on the server).";
+    await loadProjects();
+  } catch (error) { status.textContent = error.message; }
 });
 
 loadProjects();
