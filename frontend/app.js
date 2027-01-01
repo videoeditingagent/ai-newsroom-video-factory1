@@ -142,6 +142,12 @@ function showPreviewClip() {
   document.querySelector("#preview-title").textContent = title;
   document.querySelector("#preview-detail").textContent = detail;
   document.querySelector("#preview-reporter").textContent = reporter;
+  const selectedPhoto = document.querySelector("#graphic-reporter-photo").value;
+  const photoPreview = document.querySelector("#preview-reporter-photo");
+  if (selectedPhoto && activeProjectId) {
+    photoPreview.src = API + "/projects/" + encodeURIComponent(activeProjectId) + "/assets/" + encodeURIComponent(selectedPhoto);
+    photoPreview.hidden = false;
+  } else { photoPreview.hidden = true; photoPreview.removeAttribute("src"); }
   const selectedLogo = document.querySelector("#graphic-logo").value;
   if (selectedLogo && activeProjectId) {
     logoPreview.src = API + "/projects/" + encodeURIComponent(activeProjectId) + "/assets/" + encodeURIComponent(selectedLogo);
@@ -266,6 +272,16 @@ async function openProject(id) {
       option.value = asset.stored_as; option.textContent = asset.name;
       logoSelector.append(option);
     });
+    const photoSelector = document.querySelector("#graphic-reporter-photo");
+    photoSelector.replaceChildren();
+    const noPhoto = document.createElement("option");
+    noPhoto.value = ""; noPhoto.textContent = "No reporter photo";
+    photoSelector.append(noPhoto);
+    assets.filter(asset => ["jpg","jpeg","png","webp"].includes(asset.type)).forEach(asset => {
+      const option = document.createElement("option");
+      option.value = asset.stored_as; option.textContent = asset.name;
+      photoSelector.append(option);
+    });
     const audioSelector = document.querySelector("#timeline-audio");
     audioSelector.replaceChildren();
     const noAudio = document.createElement("option");
@@ -302,6 +318,7 @@ async function openProject(id) {
     document.querySelector("#graphic-reporter").value = project.timeline?.graphics?.reporter || "";
     document.querySelector("#graphic-reporter-role").value = project.timeline?.graphics?.reporter_role || "";
     logoSelector.value = project.timeline?.graphics?.logo_asset || "";
+    photoSelector.value = project.timeline?.graphics?.reporter_photo_asset || "";
     document.querySelector("#graphic-accent").value = project.timeline?.graphics?.accent_color || "#b91c1c";
     document.querySelector("#graphic-layout").value = project.timeline?.graphics?.layout || "standard";
     document.querySelector("#breaking-enabled").checked = Boolean(project.timeline?.breaking_enabled);
@@ -393,6 +410,7 @@ document.querySelector("#save-timeline").addEventListener("click", async () => {
           reporter:document.querySelector("#graphic-reporter").value,
           reporter_role:document.querySelector("#graphic-reporter-role").value,
           logo_asset:document.querySelector("#graphic-logo").value || null,
+          reporter_photo_asset:document.querySelector("#graphic-reporter-photo").value || null,
           accent_color:document.querySelector("#graphic-accent").value,
           layout:document.querySelector("#graphic-layout").value
         },
@@ -426,7 +444,7 @@ document.querySelector("#preview-play").addEventListener("click", () => {
   document.querySelector("#preview-play").textContent = "Ⅱ Pause preview";
   showPreviewClip();
 });
-["graphic-title","graphic-detail","graphic-reporter","graphic-reporter-role","graphic-logo","graphic-accent","graphic-layout","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
+["graphic-title","graphic-detail","graphic-reporter","graphic-reporter-role","graphic-logo","graphic-reporter-photo","graphic-accent","graphic-layout","breaking-enabled","breaking-text","ticker-text"].forEach(id => document.querySelector("#" + id).addEventListener("input", showPreviewClip));
 document.querySelector("#render-project").addEventListener("click", async () => {
   if (!activeProjectId) return;
   if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
