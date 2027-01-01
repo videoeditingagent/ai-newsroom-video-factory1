@@ -184,7 +184,13 @@ document.querySelector("#render-project").addEventListener("click", async () => 
   status.textContent = "Rendering… Please keep this page open.";
   try {
     const result = await request("/projects/" + encodeURIComponent(activeProjectId) + "/render", {method:"POST"});
-    status.textContent = "Render complete: " + result.file + " (saved on the server).";
+    status.replaceChildren();
+    status.append(document.createTextNode("Render complete: "));
+    const download = document.createElement("a");
+    download.href = API + "/projects/" + encodeURIComponent(activeProjectId) + "/renders/" + encodeURIComponent(result.file);
+    download.textContent = "Download MP4";
+    download.className = "download-link";
+    status.append(download);
     await loadProjects();
   } catch (error) { status.textContent = error.message; }
 });
