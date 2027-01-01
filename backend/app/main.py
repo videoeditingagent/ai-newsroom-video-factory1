@@ -288,6 +288,20 @@ def render_job_status(project_id: str, job_id: str) -> dict[str, Any]:
     return dict(job)
 
 
+@app.get("/api/projects/{project_id}/renders/{filename}/preview")
+def preview_render(project_id: str, filename: str) -> FileResponse:
+    _, project = read_project(project_id)
+    if Path(filename).name != filename or filename not in {
+        item.get("file") for item in project.get("renders", [])
+    }:
+        raise HTTPException(status_code=404, detail="Render not found")
+    output = OUTPUTS / filename
+    if not output.is_file():
+        raise HTTPException(status_code=404, detail="Render file is missing")
+    # No download filename: the browser can play the MP4 inline.
+    return FileResponse(output, media_type="video/mp4")
+
+
 @app.get("/api/projects/{project_id}/renders/{filename}")
 def download_render(project_id: str, filename: str) -> FileResponse:
     _, project = read_project(project_id)
