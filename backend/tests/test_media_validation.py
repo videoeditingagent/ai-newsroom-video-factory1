@@ -1,6 +1,6 @@
 import unittest
 
-from backend.app.main import _valid_media_header
+from backend.app.media_validation import valid_media_header
 
 
 class MediaHeaderTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class MediaHeaderTests(unittest.TestCase):
         }
         for extension, header in fixtures.items():
             with self.subTest(extension=extension):
-                self.assertTrue(_valid_media_header(extension, header))
+                self.assertTrue(valid_media_header(extension, header))
 
     def test_rejects_mismatched_or_unknown_signatures(self):
         self.assertFalse(_valid_media_header(".jpg", b"not an image"))
