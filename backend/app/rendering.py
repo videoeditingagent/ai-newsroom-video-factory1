@@ -107,7 +107,7 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
             output_label = "breakingout"
 
         if any(overlay_texts.values()):
-            filters.append("[base]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.82:t=fill[band]")
+            filters.append(f"[{output_label}]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.82:t=fill[band]")
             overlays = []
             for name, value, y, size, color in (
                 ("title", overlay_texts["title"], 865, 48, "white"),
