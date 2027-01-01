@@ -55,6 +55,7 @@ class TimelineGraphics(BaseModel):
     detail: str = Field(default="", max_length=120)
     reporter: str = Field(default="", max_length=80)
     reporter_role: str = Field(default="", max_length=80)
+    logo_asset: str | None = Field(default=None, max_length=180)
     accent_color: str = Field(default="#b91c1c", pattern=r"^#[0-9A-Fa-f]{6}$")
     layout: Literal["standard", "compact", "headline"] = "standard"
 
@@ -197,6 +198,10 @@ def update_timeline(project_id: str, payload: TimelineUpdate) -> dict[str, Any]:
         asset = next(item for item in project["assets"] if item["stored_as"] == clip.asset)
         if asset["type"] not in {"jpg", "jpeg", "png", "webp", "mp4", "mov"}:
             raise HTTPException(status_code=400, detail="Timeline clips must be images or videos")
+    if payload.graphics.logo_asset is not None:
+        logo = next((item for item in project["assets"] if item["stored_as"] == payload.graphics.logo_asset), None)
+        if not logo or logo["type"] not in {"jpg", "jpeg", "png", "webp"}:
+            raise HTTPException(status_code=400, detail="Channel logo must be an uploaded image asset")
     if payload.audio_asset is not None:
         audio = next((item for item in project["assets"] if item["stored_as"] == payload.audio_asset), None)
         if not audio or audio["type"] not in {"mp3", "wav", "m4a", "aac"}:
