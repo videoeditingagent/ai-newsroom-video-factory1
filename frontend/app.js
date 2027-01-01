@@ -3,12 +3,19 @@ const list = document.querySelector("#project-list");
 const dialog = document.querySelector("#project-dialog");
 const form = document.querySelector("#project-form");
 const errorBox = document.querySelector("#form-error");
+const detailDialog = document.querySelector("#detail-dialog");
+let activeProjectId = null;
 
 async function request(path, options) {
   const response = await fetch(API + path, options);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.detail || "Request failed");
   return data;
+}
+function openDialog() {
+  errorBox.textContent = "";
+  form.reset();
+  dialog.showModal();
 }
 function renderProjects(projects) {
   document.querySelector("#project-count").textContent = projects.length;
@@ -46,18 +53,6 @@ async function loadProjects() {
     document.querySelector("#progress-count").textContent = "—";
   }
 }
-function openDialog() { errorBox.textContent = ""; form.reset(); dialog.showModal(); }
-document.querySelector("#new-project").addEventListener("click", openDialog);
-document.querySelector("#empty-create")?.addEventListener("click", openDialog);
-document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  const values = Object.fromEntries(new FormData(form));
-  try {
-    await request("/projects", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(values)});
-    dialog.close();
-    await const detailDialog = document.querySelector("#detail-dialog");
-let activeProjectId = null;
 async function openProject(id) {
   try {
     const project = await request("/projects/" + encodeURIComponent(id));
@@ -78,7 +73,21 @@ async function openProject(id) {
     detailDialog.showModal();
   } catch (error) { alert(error.message); }
 }
+
+document.querySelector("#new-project").addEventListener("click", openDialog);
+document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#close-detail").addEventListener("click", () => detailDialog.close());
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form));
+  try {
+    await request("/projects", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(values)});
+    dialog.close();
+    await loadProjects();
+  } catch (error) { errorBox.textContent = error.message; }
+});
+
 document.querySelector("#asset-form").addEventListener("submit", async event => {
   event.preventDefault();
   const file = document.querySelector("#asset-file").files[0];
@@ -91,7 +100,5 @@ document.querySelector("#asset-form").addEventListener("submit", async event => 
     await loadProjects();
   } catch (error) { document.querySelector("#asset-error").textContent = error.message; }
 });
-loadProjects();
-  } catch (error) { errorBox.textContent = error.message; }
-});
+
 loadProjects();
