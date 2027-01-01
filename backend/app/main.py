@@ -7,7 +7,7 @@ import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi import status
@@ -66,6 +66,7 @@ class TimelineUpdate(BaseModel):
     clips: list[TimelineClip] = Field(min_length=1, max_length=100)
     audio_asset: str | None = Field(default=None, max_length=180)
     audio_volume: float = Field(default=1.0, ge=0.0, le=2.0)
+    export_preset: Literal["youtube_1080p", "facebook_1080p", "broadcast_1080p"] = "youtube_1080p"
     graphics: TimelineGraphics = Field(default_factory=TimelineGraphics)
     breaking_enabled: bool = False
     breaking_text: str = Field(default="", max_length=120)
@@ -210,6 +211,7 @@ def update_timeline(project_id: str, payload: TimelineUpdate) -> dict[str, Any]:
         "clips": [clip.model_dump() for clip in payload.clips],
         "audio_asset": payload.audio_asset,
         "audio_volume": payload.audio_volume,
+        "export_preset": payload.export_preset,
         "graphics": payload.graphics.model_dump(),
         "breaking_enabled": payload.breaking_enabled,
         "breaking_text": payload.breaking_text.strip(),
@@ -249,7 +251,8 @@ def _run_render_job(project_id: str, job_id: str, project_snapshot: dict[str, An
                 or current.get("timeline") != project_snapshot.get("timeline")):
             output.unlink(missing_ok=True)
             raise RuntimeError("Project timeline or approval changed while rendering; review and approve again")
-        render_record = {"file": output.name, "format": "mp4", "resolution": "1920x1080"}
+        render_record = {"file": output.name, "format": "mp4", "resolution": "1920x1080",
+                         "fps": 30, "preset": project_snapshot.get("timeline", {}).get("export_preset", "youtube_1080p")}
         current.setdefault("renders", []).append(render_record)
         current["status"] = "rendered"
         save_project(path, current)
