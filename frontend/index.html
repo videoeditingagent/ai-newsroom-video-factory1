@@ -45,7 +45,7 @@
       <p id="detail-meta" class="detail-meta"></p>
       <label>News script<textarea id="detail-script" rows="8" readonly></textarea></label>
       <div class="asset-panel"><strong>Story media</strong><p id="asset-count" class="detail-meta">No media uploaded</p><ul id="asset-list"></ul>
-        <form id="asset-form"><label>Add image, video or audio<input id="asset-file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.mp3,.wav" required></label><button class="primary" type="submit">Upload media</button><p id="asset-error" class="error"></p></form>
+        <form id="asset-form"><label>Add image, video or audio<input id="asset-file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.mp3,.wav,.m4a,.aac" required></label><button class="primary" type="submit">Upload media</button><p id="asset-error" class="error"></p></form>
       </div>
       <div class="timeline-panel">
         <div class="timeline-heading"><div><strong>Video timeline</strong><p class="detail-meta">Arrange image/video clips for a 16:9 Full HD sequence.</p></div><span class="timeline-tag">1920 × 1080</span></div>
@@ -53,6 +53,16 @@
           <label>Choose image / video<select id="timeline-asset"><option value="">Upload media first</option></select></label>
           <label>Duration (seconds)<input id="clip-duration" type="number" min="0.5" max="300" step="0.5" value="5"></label>
           <button class="secondary" id="add-clip" type="button">＋ Add clip</button>
+        </div>
+        <div class="audio-track">
+          <label>Voice / background audio<select id="timeline-audio"><option value="">No audio track</option></select></label>
+          <label>Audio volume<input id="audio-volume" type="number" min="0" max="2" step="0.1" value="1"></label>
+        </div>
+        <div class="graphics-fields">
+          <strong>Broadcast lower third</strong>
+          <label>Headline<input id="graphic-title" maxlength="120" placeholder="News headline"></label>
+          <label>Short detail<input id="graphic-detail" maxlength="120" placeholder="Location / key detail"></label>
+          <label>Reporter name<input id="graphic-reporter" maxlength="80" placeholder="Reporter name"></label>
         </div>
         <ol id="timeline-clips" class="timeline-clips"><li class="timeline-empty">No clips added yet.</li></ol>
         <div class="timeline-actions">
