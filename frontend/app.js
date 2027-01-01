@@ -267,18 +267,31 @@ document.querySelector("#render-project").addEventListener("click", async () => 
   if (!activeProjectId) return;
   if (!confirm("Render the approved timeline as a 1080p MP4?")) return;
   const status = document.querySelector("#timeline-status");
-  status.textContent = "Rendering… Please keep this page open.";
+  const button = document.querySelector("#render-project");
+  const projectId = activeProjectId;
+  button.disabled = true;
+  status.textContent = "Render job starting…";
   try {
-    const result = await request("/projects/" + encodeURIComponent(activeProjectId) + "/render", {method:"POST"});
+    const job = await request("/projects/" + encodeURIComponent(projectId) + "/render", {method:"POST"});
+    let current;
+    do {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      current = await request("/projects/" + encodeURIComponent(projectId) + "/render-jobs/" + encodeURIComponent(job.job_id));
+      if (current.status === "running") {
+        status.textContent = "ভিডিও তৈরি হচ্ছে… " + current.progress + "%";
+      }
+    } while (current.status === "running");
+    if (current.status !== "completed") throw new Error(current.error || "Render failed");
     status.replaceChildren();
     status.append(document.createTextNode("Render complete: "));
     const download = document.createElement("a");
-    download.href = API + "/projects/" + encodeURIComponent(activeProjectId) + "/renders/" + encodeURIComponent(result.file);
+    download.href = API + "/projects/" + encodeURIComponent(projectId) + "/renders/" + encodeURIComponent(current.file);
     download.textContent = "Download MP4";
     download.className = "download-link";
     status.append(download);
     await loadProjects();
   } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
 });
 
 loadProjects();
