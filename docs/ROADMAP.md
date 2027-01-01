@@ -17,6 +17,7 @@
 - [x] Basic editable lower-third headline, detail and reporter fields
 - [x] Optional breaking-news banner with editable headline
 - [x] Ticker and timed subtitle editor
+- [x] YouTube, Facebook and broadcast-master 1080p export quality presets
 
 ## Phase 3 — Rendering
 - [x] FFmpeg 16:9 1080p H.264 render pipeline for image/video sequences
@@ -34,7 +35,7 @@
 ## Phase 4 — Review and publishing
 - [x] Explicit human approval endpoint before rendering
 - [ ] Approval history and audit log
-- [ ] Export presets for Facebook and YouTube
+- [x] Export quality presets for Facebook, YouTube and broadcast master (landscape 1080p)
 - [ ] Optional publishing integrations (explicit approval required)
 
 ## Safety and editorial requirements
