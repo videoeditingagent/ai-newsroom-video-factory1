@@ -54,6 +54,7 @@ class RenderingTests(unittest.TestCase):
                     "title": "আজকের সংবাদ",
                     "detail": "টাঙ্গাইল",
                     "reporter": "নিউজ ডেস্ক",
+                    "reporter_role": "স্টাফ রিপোর্টার",
                     "accent_color": "#0066cc",
                 },
             })
@@ -67,6 +68,8 @@ class RenderingTests(unittest.TestCase):
             self.assertIn("[aout]", command_text)
             self.assertIn("drawbox=x=0:y=830", command_text)
             self.assertIn("color=0x0066cc", command_text)
+            self.assertIn("reporter_role.txt", command_text)
+            self.assertIn("fontsize=18:fontcolor=white@0.9", command_text)
 
     def test_adds_ticker_and_timed_subtitle_filters(self):
         with TemporaryDirectory() as directory:
