@@ -91,6 +91,21 @@ class RenderingTests(unittest.TestCase):
 
 
 
+    def test_adds_reporter_portrait_overlay(self):
+        with TemporaryDirectory() as directory:
+            project, media, output = self.make_project(Path(directory))
+            (media / "reporter.png").write_bytes(b"fake portrait fixture")
+            project["assets"].append({"stored_as": "reporter.png", "type": "png"})
+            project["timeline"]["graphics"] = {"reporter": "নিউজ ডেস্ক", "reporter_role": "স্টাফ রিপোর্টার", "reporter_photo_asset": "reporter.png"}
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), \
+                 patch("backend.app.rendering.subprocess.run", side_effect=self.fake_ffmpeg):
+                render_timeline(project, media, output)
+            command_text = " ".join(self.last_command)
+            self.assertIn("reporter.png", command_text)
+            self.assertIn("scale=104:104:force_original_aspect_ratio=increase", command_text)
+            self.assertIn("overlay=48:978", command_text)
+            self.assertIn("x=170", command_text)
+
     def test_adds_uploaded_channel_logo_overlay(self):
         with TemporaryDirectory() as directory:
             project, media, output = self.make_project(Path(directory))
