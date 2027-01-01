@@ -47,7 +47,22 @@
       <div class="asset-panel"><strong>Story media</strong><p id="asset-count" class="detail-meta">No media uploaded</p><ul id="asset-list"></ul>
         <form id="asset-form"><label>Add image, video or audio<input id="asset-file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.mp3,.wav" required></label><button class="primary" type="submit">Upload media</button><p id="asset-error" class="error"></p></form>
       </div>
-      <p class="hint">This project is a draft. Rendering and publication remain disabled until the human approval workflow is implemented.</p>
+      <div class="timeline-panel">
+        <div class="timeline-heading"><div><strong>Video timeline</strong><p class="detail-meta">Arrange image/video clips for a 16:9 Full HD sequence.</p></div><span class="timeline-tag">1920 × 1080</span></div>
+        <div class="timeline-add">
+          <label>Choose image / video<select id="timeline-asset"><option value="">Upload media first</option></select></label>
+          <label>Duration (seconds)<input id="clip-duration" type="number" min="0.5" max="300" step="0.5" value="5"></label>
+          <button class="secondary" id="add-clip" type="button">＋ Add clip</button>
+        </div>
+        <ol id="timeline-clips" class="timeline-clips"><li class="timeline-empty">No clips added yet.</li></ol>
+        <div class="timeline-actions">
+          <button class="secondary" id="save-timeline" type="button">Save timeline</button>
+          <button class="secondary" id="approve-project" type="button">Approve for render</button>
+          <button class="primary" id="render-project" type="button">Render Full HD video</button>
+        </div>
+        <p id="timeline-status" class="detail-meta" aria-live="polite">Save the timeline, then approve it before rendering.</p>
+      </div>
+      <p class="hint">Approval is a deliberate human action. Rendering creates a local MP4; automatic publishing is not enabled.</p>
     </div>
   </dialog>
   <script src="/app.js"></script>
