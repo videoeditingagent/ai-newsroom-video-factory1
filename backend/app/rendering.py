@@ -89,6 +89,23 @@ def render_timeline(project: dict[str, Any], media_dir: Path, output_dir: Path,
         font = next((item for item in font_candidates if item.is_file()), None)
         font_part = f":fontfile='{font.as_posix()}'" if font else ""
 
+        breaking_text = str(timeline.get("breaking_text") or "").strip()[:120]
+        if timeline.get("breaking_enabled") and breaking_text:
+            breaking_file = temp / "breaking.txt"
+            breaking_file.write_text(breaking_text, encoding="utf-8")
+            filters.append(
+                f"[{output_label}]drawbox=x=0:y=0:w=iw:h=82:color=0xB91C1C@0.96:t=fill[breakingband]"
+            )
+            filters.append(
+                f"[breakingband]drawtext=text='BREAKING NEWS':x=54:y=12:fontsize=28:"
+                f"fontcolor=white:box=0[t1]"
+            )
+            filters.append(
+                f"[t1]drawtext=textfile='{breaking_file.as_posix()}'{font_part}:"
+                f"fontsize=30:fontcolor=white:x=350:y=17:text_shaping=1[breakingout]"
+            )
+            output_label = "breakingout"
+
         if any(overlay_texts.values()):
             filters.append("[base]drawbox=x=0:y=830:w=iw:h=250:color=0x101A2B@0.82:t=fill[band]")
             overlays = []
