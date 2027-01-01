@@ -89,7 +89,7 @@ class RenderingTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             project, media, output = self.make_project(Path(directory))
             fake_process = SimpleNamespace(
-                stdout=iter(["out_time_us=1000000\\n", "out_time_ms=1500000\\n", "progress=end\\n"]),
+                stdout=iter(["out_time_us=1000000\n", "out_time_ms=1500000\n", "progress=end\n"]),
                 stderr=SimpleNamespace(read=lambda: ""),
                 returncode=0,
                 poll=lambda: 0,
