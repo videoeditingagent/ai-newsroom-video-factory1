@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - newsroom_data:/app/data
+    restart: unless-stopped
+volumes:
+  newsroom_data:
