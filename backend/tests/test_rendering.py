@@ -86,6 +86,24 @@ class RenderingTests(unittest.TestCase):
 
 
 
+    def test_broadcast_master_uses_high_quality_crf(self):
+        with TemporaryDirectory() as directory:
+            project, media, output = self.make_project(Path(directory))
+            project["timeline"]["export_preset"] = "broadcast_1080p"
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"), \
+                 patch("backend.app.rendering.subprocess.run", side_effect=self.fake_ffmpeg):
+                render_timeline(project, media, output)
+            self.assertIn("-crf", self.last_command)
+            self.assertEqual(self.last_command[self.last_command.index("-crf") + 1], "16")
+
+    def test_rejects_unknown_export_preset(self):
+        with TemporaryDirectory() as directory:
+            project, media, output = self.make_project(Path(directory))
+            project["timeline"]["export_preset"] = "unknown"
+            with patch("backend.app.rendering.shutil.which", return_value="/usr/bin/ffmpeg"):
+                with self.assertRaisesRegex(ValueError, "Unsupported export preset"):
+                    render_timeline(project, media, output)
+
     def test_adds_breaking_news_banner_when_enabled(self):
         with TemporaryDirectory() as directory:
             project, media, output = self.make_project(Path(directory))
