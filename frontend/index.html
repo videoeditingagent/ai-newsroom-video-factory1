@@ -62,6 +62,12 @@
           <div class="preview-controls"><button class="secondary" id="preview-prev" type="button">← Previous</button><button class="primary" id="preview-play" type="button">▶ Play preview</button><button class="secondary" id="preview-next" type="button">Next →</button></div>
           <p class="detail-meta">এটি সম্পাদনার প্রিভিউ। চূড়ান্ত MP4-এর রঙ, অ্যানিমেশন ও অডিও রেন্ডারের পর যাচাই করুন।</p>
         </section>
+        <section class="final-review-panel" id="final-review-panel" hidden aria-label="Final rendered video review">
+          <div class="preview-heading"><strong>Final MP4 review</strong><span id="final-review-meta">Rendered output</span></div>
+          <video id="final-review-video" controls playsinline preload="metadata"></video>
+          <p class="detail-meta">সম্পূর্ণ রেন্ডার করা ভিডিওটি এখানে দেখে নিন। সম্প্রচার বা প্রকাশের আগে ছবি, শব্দ, বাংলা লেখা ও তথ্য যাচাই করুন।</p>
+          <a id="final-review-download" class="download-link" href="#" download>Download MP4</a>
+        </section>
         <div class="timeline-add">
           <label>Choose image / video<select id="timeline-asset"><option value="">Upload media first</option></select></label>
           <label>Duration (seconds)<input id="clip-duration" type="number" min="0.5" max="300" step="0.5" value="5"></label>
